@@ -70,7 +70,7 @@ Windows PowerShell 기록 끝
 | g04-welcome | 있음 | 없음 |
 | g05-license | 있음 | 없음 |
 | g06-ready | 있음 | 없음 |
-| g07-progress | 있음(진행 중 화면) | 없음. 끝난 화면은 찍지 못함(발견 2) |
+| g07-progress | 있음(rc4 설치가 끝난 화면으로 바꿈) | 경로의 사용자 이름 5곳. rc2 창은 바로 닫혀 찍지 못했다(발견 2) |
 | g08-finish | 있음 | 없음 |
 | g09-startmenu | 있음 | 전체 화면 캡처를 시작 메뉴만 남게 자름. 아래쪽 계정 이름을 가림 |
 | g10-terminal | 있음 | 없음 |
@@ -85,3 +85,26 @@ Windows PowerShell 기록 끝
 | g19-uninstall | 있음 | 프롬프트의 사용자 이름. 실수로 제거되지 않도록 `uninstall.ps1`에서 확인 질문까지만 남긴 복사본(창 제목 "AISec Lab 제거")을 띄워 찍었다. 문구와 창 모양은 실제와 같다 |
 
 캡처 도구: `tools/capw.ps1`(창 제목으로 골라 찍기, 크기 맞추기), `tools/capkey.ps1`(F9를 누를 때 앞 창 찍기), `tools/termshot.ps1`와 `tools/shot.sh`(새 터미널 창에서 명령 실행 후 찍기), `tools/mask.ps1`(검은 상자로 가리기, 자르기).
+
+## rc3·rc4: 발견 1~3, 6 수정 확인 (2026-11-30 22:30~23:30, 같은 PC)
+
+수정 커밋은 929f062(rc3)와 516ece2(rc4)다. 두 빌드 모두 GitHub Actions 성공, SHA-256 일치, build-report "doctor 문제 0, selftest 모두 정상"이다.
+
+| 항목 | rc3 | rc4 | 근거 |
+|---|---|---|---|
+| 실패(배포판이 이미 있음, 코드 5): 설치 창이 Enter를 누를 때까지 남는가 | 통과 | 통과 | `shots/rc3-fail-ps.png` |
+| 실패: 마법사가 종료 코드를 받아 오류 창을 띄우는가 | 통과 | 통과 | Inno 기록 "install.ps1 exit code: 5", `shots/rc3-fail-msgbox.png` |
+| 실패: 마침 화면이 "설치를 마치지 못했습니다"와 기록 경로를 보여 주는가 | 일부(경로가 잘리고 마지막 줄이 안 보임) | 통과(`%TEMP%\파일 이름`) | `shots/rc3-fail-finish.png`, `shots/rc4-fail-finish.png` |
+| 정상 설치: 종료 코드 0, 10초 뒤 창 닫힘 | 통과 | 통과 | Inno 기록 "exit code: 0", 안내 문구 뒤 10초 |
+| 설치 기록의 doctor 한글 | 통과 | 통과 | 글자 사이가 벌어지지 않음 |
+| 설치 창 화면의 doctor 줄 | **실패**(줄이 계단처럼 밀림) | 통과 | wsl.exe가 도는 동안 찍던 것을 다 받은 뒤 찍게 바꿈. `shots/g07-progress.png` |
+| 설치 기록의 import 완료 문구 | 실패("작작업업을을") | 통과 | import 출력도 받아서 찍음 |
+| 제거 확인 `(y/N)`: Enter만 누르면 제거하지 않는가 | 통과 | (rc3과 같은 파일) | "제거하지 않았습니다", aisec-lab 남음. `shots/rc3-uninstall-enter.png` |
+| 제거 확인: `y`를 입력하면 제거되는가 | 통과 | 통과 | `wsl -l`에서 aisec-lab만 사라지고 실습 폴더는 남음 |
+| 다시 설치하면 실습 폴더를 그대로 쓰는가 | 통과 | 통과 | "실습 폴더가 이미 있습니다" |
+
+남은 점:
+- 다시 설치할 때 `Downloads`에 같은 이름의 rc2 설치 파일이 있어 rc2를 실행한 일이 한 번 있었다. 학생에게는 "가장 최근에 받은 파일을 실행하세요"라고 안내한다.
+- 실패해도 Inno의 제거 항목과 `%LOCALAPPDATA%\AISecLab` 파일은 남는다. 'AISec Lab 제거'로 정리되므로 그대로 둔다.
+- SmartScreen 화면(g03)은 여전히 찍지 못했다.
+- 시험을 마친 지금은 rc4가 설치된 상태다(`shots/wsl-after-rc4.txt`). 다른 배포판은 시작 전과 같다.
