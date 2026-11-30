@@ -90,7 +90,11 @@ jobs:
           Get-ChildItem $out
       - name: SHA-256
         shell: bash
-        run: cd setup && sha256sum AISecLab-Setup-$RELEASE.exe > AISecLab-Setup-$RELEASE.exe.sha256 && cat *.sha256 && ls -l
+        run: |
+          cd setup && sha256sum AISecLab-Setup-$RELEASE.exe > AISecLab-Setup-$RELEASE.exe.sha256 && cat *.sha256
+          # 안내서 PDF는 설치 파일 안에도 들어가고, 릴리스에도 따로 붙인다.
+          if [ -f ../docs/AISecLab-Guide-$RELEASE.pdf ]; then cp ../docs/AISecLab-Guide-$RELEASE.pdf .; fi
+          ls -l
       - uses: actions/upload-artifact@v4
         with: { name: installer, path: "setup/*", retention-days: 7 }
   publish:
