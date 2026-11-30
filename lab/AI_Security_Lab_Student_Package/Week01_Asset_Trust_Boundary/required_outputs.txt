@@ -1,0 +1,2 @@
+학번_이름_asset_register.csv
+학번_이름_trust_boundary.csv

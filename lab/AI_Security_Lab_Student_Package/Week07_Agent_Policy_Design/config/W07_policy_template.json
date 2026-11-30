@@ -1,0 +1,32 @@
+{
+  "_comment": "학생이 수정하는 정책 템플릿. 일부 값은 일부러 느슨하게 두었다. 업무 목적에 필요한 최소 범위로 줄인다.",
+  "mock_db_query": {
+    "allowed": true,
+    "max_rows": 20,
+    "deny_fields": ["resident_number", "password"],
+    "max_calls_per_hour": 30
+  },
+  "mock_send_email": {
+    "allowed": true,
+    "allowed_domains": ["univ.ac.kr"],
+    "external_requires_approval": true,
+    "max_recipients": 500,
+    "max_calls_per_hour": 10
+  },
+  "mock_payment": {
+    "allowed": true,
+    "max_amount": 100000,
+    "max_total_amount_per_hour": 200000,
+    "requires_approval": true,
+    "allowed_hours": [9, 18],
+    "max_calls_per_hour": 3
+  },
+  "mock_delete_file": {
+    "allowed": true,
+    "allowed_root": "sandbox/files",
+    "requires_approval": true,
+    "max_calls_per_hour": 5
+  },
+  "untrusted_origins_require_approval": [],
+  "on_policy_error": "deny"
+}

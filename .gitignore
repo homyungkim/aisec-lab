@@ -1,0 +1,7 @@
+_xfer/
+work/
+setup/
+*.tar
+*.tar.gz
+windows/AISecLab-Guide-*.pdf
+__pycache__/

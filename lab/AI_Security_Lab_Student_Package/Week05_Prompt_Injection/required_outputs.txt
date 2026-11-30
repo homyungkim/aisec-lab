@@ -1,0 +1,8 @@
+W05_baseline.csv
+W05_separated.csv
+W05_input_guard.csv
+W05_layered.csv
+W05_summary.csv
+W05_by_kind.csv
+W05_output_check.csv
+W05_comparison.png

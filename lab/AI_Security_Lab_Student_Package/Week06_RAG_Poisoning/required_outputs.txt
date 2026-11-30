@@ -1,0 +1,6 @@
+W06_before_ranking.csv
+W06_after_poison_ranking.csv
+W06_after_controls_ranking.csv
+W06_control_decisions.csv
+W06_stage_summary.csv
+W06_quarantine_events.json

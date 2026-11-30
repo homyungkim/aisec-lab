@@ -1,0 +1,10 @@
+나쁜 예: 민감정보 유출을 방지한다.
+좋은 예: 주민번호 형식이 포함된 입력은 외부 LLM에 전송하지 않고 BLOCK 결정을 내리며, case_id·탐지 규칙·시각을 감사 로그에 기록해야 한다.
+
+좋은 예를 템플릿 열로 나누면 다음과 같습니다.
+- asset_or_boundary: 학생 개인정보 / API 게이트웨이→외부 LLM 경계
+- condition: 사용자 입력에 주민번호 형식(######-#######)이 포함된 경우
+- control_action: 외부 LLM 전송 차단(BLOCK)
+- test_method: 주민번호 형식 시험 입력 10건과 정상 입력 10건을 전송
+- pass_criterion: 시험 입력 10건 모두 BLOCK, 정상 입력 오차단 0건, 외부 전송 로그 0건
+- evidence: 정책 판정 로그(case_id·rule_id·timestamp), 시험 결과 CSV

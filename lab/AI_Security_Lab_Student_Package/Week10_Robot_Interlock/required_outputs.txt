@@ -1,0 +1,8 @@
+W10_sensitive_decisions.csv
+W10_balanced_decisions.csv
+W10_lenient_decisions.csv
+W10_summary.csv
+W10_decision_log.jsonl
+W10_log_verify.txt
+W10_decisions.png
+W10_speed_comparison.png

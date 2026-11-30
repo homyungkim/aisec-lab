@@ -1,0 +1,14 @@
+* text=auto
+*.sh text eol=lf
+image/aisec/aisec text eol=lf
+image/Dockerfile text eol=lf
+image/*.txt text eol=lf
+image/wsl.conf text eol=lf
+image/requirements.lock text eol=lf
+*.ps1 text eol=crlf
+*.iss text eol=crlf
+windows/*.txt text eol=crlf
+# 학생용 패키지는 교재 배포본 그대로 둔다(줄 끝·인코딩 변환 금지)
+lab/** -text
+*.png binary
+*.docx binary

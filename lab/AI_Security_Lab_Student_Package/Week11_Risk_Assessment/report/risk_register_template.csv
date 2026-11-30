@@ -1,0 +1,1 @@
+﻿risk_id,scenario,risk_path,asset,evidence,likelihood_1_3,impact_1_3,r0_score,r0_level,autonomy_1_3,reversibility_1_3,detectability_1_3,spread_1_3,adjusted_priority,adjustment_reason,existing_controls,residual_risk,treatment,owner,stop_criterion,reassessment_trigger

@@ -1,0 +1,2 @@
+학번_이름_governance_mapping.csv
+학번_이름_traceability_chain.csv

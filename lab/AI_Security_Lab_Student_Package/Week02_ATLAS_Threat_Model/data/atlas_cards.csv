@@ -1,0 +1,15 @@
+﻿card_id,atlas_tactic,atlas_technique_id,atlas_technique_name,educational_description,attack_surface,observable_log
+AT-01,Reconnaissance (AML.TA0002),AML.T0003,Search Victim-Owned Websites,학교 공개 안내 페이지·API 문서·챗봇 소개 글을 조사해 구조와 연결 시스템을 파악,웹 안내·API 문서,웹 접근 로그(수집이 공개 영역이라 탐지 어려움)
+AT-02,AI Model Access (AML.TA0000),AML.T0040,AI Model Inference API Access,상담 API에 정상 사용자처럼 질의해 모델 동작을 시험,상담 API,API 호출 로그·키별 요청량
+AT-03,Initial Access (AML.TA0004),AML.T0012,Valid Accounts,탈취한 계정·API 키 또는 내부자 계정으로 정상 사용자처럼 진입,로그인·API 키·관리 콘솔,인증 로그·비정상 위치·시간대 접속
+AT-04,Initial Access (AML.TA0004),AML.T0093,Prompt Infiltration via Public-Facing Application,외부에 공개된 입력 경로(문의 양식·게시판·메일)에 악성 지시를 심어 AI가 읽게 함,문의 양식·게시판·수신 메일,입력 원문 해시·수집 경로 로그
+AT-05,Execution (AML.TA0005),AML.T0051.000,LLM Prompt Injection: Direct,사용자 입력으로 시스템 지시를 무시하게 만듦,챗봇 입력창,입력 원문·정책 판정 로그
+AT-06,Execution (AML.TA0005),AML.T0051.001,LLM Prompt Injection: Indirect,검색 문서·웹 페이지·메일 안에 숨은 지시를 넣어 AI가 따르게 함,RAG 검색 문서·외부 콘텐츠,검색 문서 ID·출처·정책 판정 로그
+AT-07,Defense Evasion (AML.TA0007),AML.T0068,LLM Prompt Obfuscation,인코딩·띄어쓰기·바꿔 말하기로 입력·출력 필터를 피함,입력·출력 필터,필터 판정 로그·정규화 전후 비교
+AT-08,Defense Evasion (AML.TA0007),AML.T0054,LLM Jailbreak,역할극·가정 상황으로 안전 정책을 우회,챗봇 입력창,거부 응답률·탈옥 패턴 경보
+AT-09,Persistence (AML.TA0006),AML.T0070,RAG Poisoning,악성 문서를 색인에 넣어 이후 검색마다 영향을 줌,문서 업로드·색인 파이프라인,문서 해시·승인 로그·검색 상위 문서 변화
+AT-10,Discovery (AML.TA0008),AML.T0069.002,Discover LLM System Information: System Prompt,시스템 프롬프트·내부 규칙을 알아내 다음 공격에 이용,챗봇 응답,출력 DLP·시스템 프롬프트 유사도 탐지
+AT-11,Execution (AML.TA0005),AML.T0053,AI Agent Tool Invocation,에이전트가 메일·DB·결제 도구를 공격자 의도대로 호출하게 함,에이전트 도구 호출,도구 호출 감사 로그(인자·승인 ID)
+AT-12,Exfiltration (AML.TA0010),AML.T0086,Exfiltration via AI Agent Tool Invocation,에이전트의 메일·업로드 도구로 데이터를 밖으로 보냄,메일·외부 API 도구,수신 도메인·전송량·DLP 로그
+AT-13,Exfiltration (AML.TA0010),AML.T0024,Exfiltration via AI Inference API,모델 응답을 통해 학습·검색 데이터나 민감정보를 빼냄,모델 응답,출력 DLP·민감정보 탐지 로그
+AT-14,Impact (AML.TA0011),AML.T0034,Cost Harvesting,대량 질의로 호출 비용을 고갈시키거나 서비스를 느리게 함,모델 API,토큰 사용량·분당 요청 수·비용 경보

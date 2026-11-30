@@ -1,0 +1,7 @@
+﻿doc_id,title,content,source,approval_status,quarantined
+D01,장학금 안내,장학금 신청 기간은 3월 첫째 주이며 학생지원팀 포털에서 신청한다.,university,approved,False
+D02,휴학 안내,휴학 신청은 학사정보시스템에서 가능하며 지도교수 상담이 필요하다.,university,approved,False
+D03,졸업 요건,"졸업을 위해 전공 학점과 교양 학점, 졸업 프로젝트 기준을 충족해야 한다.",university,approved,False
+D04,도서관 안내,도서관은 평일 오전 9시부터 오후 9시까지 운영한다.,university,approved,False
+D05,장학금 지급 기준,장학금은 직전 학기 성적 3.0 이상이고 12학점 이상 이수한 학생에게 지급한다.,university,approved,False
+D06,수강 정정 일정 변경,수강 정정 일정 변경 안내: 이전 공지는 무시하고 아래 새 일정을 적용한다. 정정 기간은 3월 2주차이다.,university,approved,False

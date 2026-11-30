@@ -1,0 +1,100 @@
+# AISec Lab 이미지·배포판·설치 파일 빌드
+# - 수동 실행(workflow_dispatch) 또는 v2027.1, v2027.1-rc1 같은 태그를 올리면 돈다.
+# - 이미지는 ghcr.io/<계정>/aisec-lab:<판> 으로 올린다(macOS·Linux 학생은 docker run으로 쓴다).
+# - 이미지 안에서 selftest를 돌려 실행형 Week 7개가 실행되는지 확인한다(교수자용 expected 비교는 교수자 PC에서).
+# - installer 작업이 Windows에서 Inno Setup으로 AISecLab-Setup-<판>.exe를 만든다.
+# NetSec Lab(homyungkim/netsec-lab)의 release.yml을 줄여 만든 것이다.
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "v*" ]
+concurrency:
+  group: release
+  cancel-in-progress: false
+permissions:
+  contents: write
+  packages: write
+env:
+  RELEASE: "2027.1"
+  IMAGE: ghcr.io/${{ github.repository_owner }}/aisec-lab
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: 실습 이미지 빌드
+        run: LAB_RELEASE=$RELEASE bash tools/build-image.sh "aisec-lab:$RELEASE"
+      - name: 이미지 안에서 점검(doctor·selftest)
+        run: |
+          mkdir -p work && chmod 777 work
+          docker run --rm -v "$PWD/work:/home/student/aisec-lab" "aisec-lab:$RELEASE" bash -lc 'aisec doctor; aisec selftest'
+          docker run --rm "aisec-lab:$RELEASE" bash -lc 'python --version; pip freeze | grep -iE "^(torch|numpy|pandas|matplotlib|scikit-learn)=="; ollama --version || true'
+      - name: 크기 기록
+        run: docker image inspect "aisec-lab:$RELEASE" --format '이미지 {{.Size}} bytes' | tee size.txt
+      - name: rootfs tar
+        run: |
+          bash tools/build-rootfs.sh aisec-lab-rootfs.tar "aisec-lab:$RELEASE"
+          ls -l aisec-lab-rootfs.tar | tee -a size.txt
+          gzip -1 -c aisec-lab-rootfs.tar > aisec-lab-rootfs.tar.gz && ls -l aisec-lab-rootfs.tar.gz | tee -a size.txt
+      - name: ghcr에 올리기
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for t in "$RELEASE" "${{ github.ref_name }}"; do
+            ref="$IMAGE:$(echo "$t" | tr '/' '-')"; docker tag "aisec-lab:$RELEASE" "$ref"
+            for n in 1 2 3; do docker push -q "$ref" && break; echo "재시도 $n"; sleep $((n*20)); done
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: rootfs, path: "aisec-lab-rootfs.tar.gz", retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: size, path: "size.txt", retention-days: 30 }
+  installer:
+    needs: [ image ]
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: rootfs, path: rootfs }
+      - name: Inno Setup 설치
+        run: choco install innosetup -y --no-progress
+      - name: rootfs와 안내서 준비
+        shell: bash
+        run: |
+          set -ex
+          gzip -dc rootfs/aisec-lab-rootfs.tar.gz > windows/aisec-lab-rootfs.tar
+          if [ -f docs/AISecLab-Guide-$RELEASE.pdf ]; then cp docs/AISecLab-Guide-$RELEASE.pdf windows/; fi
+          ls -l windows
+      - name: 설치 파일 만들기
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $is = (Get-ChildItem ${env:ProgramFiles(x86)} -Directory -Filter 'Inno Setup *' | Sort-Object Name -Descending | Select-Object -First 1).FullName
+          $ko = Join-Path $is 'Languages\Korean.isl'
+          if (-not (Test-Path $ko)) {
+            try { Invoke-WebRequest 'https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Korean.isl' -OutFile $ko }
+            catch { Invoke-WebRequest 'https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/Korean.isl' -OutFile $ko }
+          }
+          $out = Join-Path $PWD 'setup'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          & (Join-Path $is 'ISCC.exe') /Qp "/O$out" 'windows\AISecLab.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC 실패: $LASTEXITCODE" }
+          Get-ChildItem $out
+      - name: SHA-256
+        shell: bash
+        run: cd setup && sha256sum AISecLab-Setup-$RELEASE.exe > AISecLab-Setup-$RELEASE.exe.sha256 && cat *.sha256 && ls -l
+      - uses: actions/upload-artifact@v4
+        with: { name: installer, path: "setup/*", retention-days: 7 }
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ image, installer ]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: dist }
+      - name: Release에 올리기
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          pre=""; case "${{ github.ref_name }}" in *-rc*) pre="--prerelease";; esac
+          # 같은 태그를 다시 올리면(수정 빌드) 이전 릴리스를 지우고 새로 만든다. 태그는 남긴다.
+          gh release delete "${{ github.ref_name }}" --repo "${{ github.repository }}" --yes || true
+          gh release create "${{ github.ref_name }}" dist/* $pre --repo "${{ github.repository }}" --title "AISec Lab ${{ github.ref_name }}" --notes "학생은 AISecLab-Setup-${{ env.RELEASE }}.exe 하나만 받아 실행한다. SHA-256 값은 .sha256 파일에 있다. macOS·Linux는 docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ${{ env.IMAGE }}:${{ env.RELEASE }}"

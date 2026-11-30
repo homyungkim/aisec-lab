@@ -1,0 +1,224 @@
+#!/usr/bin/env bash
+# aisec: AI 보안 교재 실습실 명령 (aisec-lab WSL 배포판·컨테이너 공용)
+# 교재의 python 명령은 실습 폴더에서 그대로 써도 된다. aisec은 그 앞뒤(폴더 찾기, 점검, 제출 zip)를 돕는다.
+set -uo pipefail
+export PATH="/opt/aisec/venv/bin:$PATH" MPLBACKEND="${MPLBACKEND:-Agg}" LANG="${LANG:-ko_KR.UTF-8}"
+
+LAB="${AISEC_LAB:-$HOME/aisec-lab}"
+SRC=/opt/aisec/lab/AI_Security_Lab_Student_Package
+RELEASE="$(cat /opt/aisec/RELEASE 2>/dev/null || echo dev)"
+DEFAULT_MODEL="${AISEC_MODEL:-qwen2.5:1.5b}"
+OLLAMA_URL="${OLLAMA_HOST:-http://127.0.0.1:11434}"
+
+say() { printf '%s\n' "$*"; }
+die() { printf '[오류] %s\n' "$*" >&2; exit 1; }
+is_wsl() { grep -qi microsoft /proc/sys/kernel/osrelease 2>/dev/null; }
+winpath() { if is_wsl && command -v wslpath >/dev/null; then wslpath -w "$1" 2>/dev/null || echo "$1"; else echo "$1"; fi; }
+need_lab() { [ -f "$LAB/README_FIRST.txt" ] || die "실습 폴더가 없습니다: $LAB  ('aisec init' 실행)"; }
+stamp() { date +%Y%m%d-%H%M; }
+
+# 5, 05, w5, week05, Week05_Prompt_Injection → Week05
+wk() {
+  local a="${1:-}" n
+  [ -n "$a" ] || die "Week 번호를 주세요. 예: aisec week 05"
+  n="$(printf '%s' "$a" | sed -E 's/^[Ww]([Ee][Ee][Kk])?//; s/_.*$//')"
+  [[ "$n" =~ ^[0-9]+$ ]] && [ "$((10#$n))" -ge 1 ] && [ "$((10#$n))" -le 13 ] || die "Week 번호는 1~13입니다: $a"
+  printf 'Week%02d' "$((10#$n))"
+}
+wkdir() { need_lab; local w d; w="$(wk "$1")" || exit 1; d="$(ls -d "$LAB/${w}_"* 2>/dev/null | head -1)"; [ -n "$d" ] || die "$w 실습 폴더가 없습니다."; echo "$d"; }
+
+cmd_help() {
+  cat <<EOF
+aisec $RELEASE  ·  실습 폴더: $LAB$(is_wsl && [ -e "$LAB" ] && printf '  (Windows: %s)' "$(winpath "$LAB")")
+
+  aisec check               실습 환경 점검(교재 common/00_environment_check.py --ml)
+  aisec week NN             Week NN 실습 폴더로 이동하고 할 일을 보여 줌
+  aisec run NN [인자]       Week NN의 실행형 스크립트 실행(예: aisec run 03)
+  aisec submit NN           제출물 점검 후 통과하면 제출용 zip을 '제출물' 폴더에 만듦
+  aisec open [NN]           실습 폴더(또는 Week NN 폴더)를 Windows 탐색기로 열기
+  aisec reset NN            Week NN 폴더를 처음 상태로(지금 폴더는 _백업 으로 옮김)
+  aisec doctor              환경 진단(보고서를 실습 폴더에 저장)
+  aisec llm setup [모델]    Week05 선택 과제: Ollama 시작과 모델 받기(기본 $DEFAULT_MODEL)
+  aisec llm status|stop     Ollama 상태 보기, 끄기
+  aisec selftest [폴더]     교수자용: 실행형 Week를 돌려 교수자용 expected와 비교
+  aisec init [폴더]         실습 폴더 만들기(설치 프로그램이 처음 한 번 실행)
+  aisec version             버전 보기
+EOF
+}
+
+cmd_init() {
+  local target="${1:-}"
+  if [ -n "$target" ]; then
+    mkdir -p "$target" || die "폴더를 만들 수 없습니다: $target"
+    if [ "$(readlink -f "$LAB" 2>/dev/null)" != "$(readlink -f "$target")" ]; then
+      [ -d "$LAB" ] && [ ! -L "$LAB" ] && [ -z "$(ls -A "$LAB" 2>/dev/null)" ] && rmdir "$LAB"
+      [ -e "$LAB" ] && [ ! -L "$LAB" ] && die "$LAB 이 이미 있습니다. 옮기거나 지운 뒤 다시 실행하세요."
+      ln -sfn "$target" "$LAB"
+    fi
+  fi
+  mkdir -p "$LAB" 2>/dev/null || true
+  if [ -f "$LAB/README_FIRST.txt" ]; then say "실습 폴더가 이미 있습니다: $LAB"; return 0; fi
+  [ -d "$SRC" ] || die "배포판에 학생용 패키지가 없습니다: $SRC"
+  cp -r "$SRC/." "$LAB/" || die "학생용 패키지를 복사하지 못했습니다: $LAB"
+  mkdir -p "$LAB/제출물"
+  echo "$RELEASE" > "$LAB/.aisec-release"
+  say "실습 폴더를 만들었습니다: $LAB"
+  is_wsl && say "Windows에서 보기: $(winpath "$LAB")"
+  return 0
+}
+
+cmd_check() { need_lab; cd "$LAB" && python common/00_environment_check.py --ml; }
+
+info_week() {
+  local d="$1" first
+  first="$(head -1 "$d/README_FIRST.txt" 2>/dev/null)"
+  say "$first"
+  say "폴더: $d"
+  if ls "$d"/*.py >/dev/null 2>&1; then
+    say "실행 파일: $(cd "$d" && ls *.py | tr '\n' ' ')"
+  else
+    say "작성형 실습: report 폴더의 템플릿을 submission 폴더에 복사해 채웁니다(aisec open $(basename "$d" | cut -c5-6) 로 탐색기 열기)."
+  fi
+  say "먼저 README_FIRST.txt를 읽습니다:  less README_FIRST.txt"
+}
+
+cmd_week() {
+  local d; d="$(wkdir "$1")" || exit 1
+  # 셸 함수(aisec)로 부르면 그 폴더로 이동한다(.bashrc). 직접 부르면 폴더에서 새 셸을 연다.
+  if [ "${AISEC_FROM_FUNC:-}" = 1 ]; then info_week "$d"; return 0; fi
+  info_week "$d"; say "(exit 로 돌아갑니다)"; cd "$d" && exec bash
+}
+
+cmd_run() {
+  local d w; d="$(wkdir "$1")" || exit 1; shift; w="$(basename "$d" | cut -c1-6)"
+  cd "$d" || exit 1
+  case "$w" in
+    Week07) python policy_check.py "$@" ;;
+    Week13) python hash_evidence.py "$@" ;;
+    *) if [ -f student_lab.py ]; then python student_lab.py "$@"
+       else say "$w 은 작성형 실습이라 실행할 스크립트가 없습니다. README_FIRST.txt를 보세요."; return 0; fi ;;
+  esac
+  local rc=$?
+  [ $rc -eq 0 ] && say "결과: $(winpath "$d/submission")"
+  return $rc
+}
+
+cmd_submit() {
+  local d w name zipf; d="$(wkdir "$1")" || exit 1; w="$(basename "$d")"
+  cd "$LAB" && python common/submission_check.py "$w"; local rc=$?
+  if [ $rc -ne 0 ]; then say ""; say "제출 점검을 통과하지 못해 zip을 만들지 않았습니다. 위 FAIL 항목을 고친 뒤 다시 실행하세요."; return $rc; fi
+  mkdir -p "$LAB/제출물"
+  name="$(ls "$d/submission" | grep -oE '^[0-9]{6,}_[^_]+_' | head -1)"
+  zipf="$LAB/제출물/${name}${w}_$(stamp).zip"
+  (cd "$d" && zip -qr "$zipf" submission -x 'submission/README.txt') || die "zip을 만들지 못했습니다."
+  say ""; say "제출용 zip: $(winpath "$zipf")"
+}
+
+cmd_open() {
+  local d="$LAB"; [ -n "${1:-}" ] && d="$(wkdir "$1")"
+  need_lab
+  if is_wsl && [ -x /mnt/c/Windows/explorer.exe ]; then /mnt/c/Windows/explorer.exe "$(winpath "$d")" >/dev/null 2>&1 || true; say "탐색기: $(winpath "$d")"
+  else say "이 환경에서는 탐색기를 열 수 없습니다. 폴더: $d"; fi
+}
+
+cmd_reset() {
+  local d w bak; d="$(wkdir "$1")" || exit 1; w="$(basename "$d")"
+  [ -d "$SRC/$w" ] || die "원본에 $w 이 없습니다."
+  bak="$LAB/_백업/${w}-$(stamp)"; mkdir -p "$LAB/_백업"
+  mv "$d" "$bak" && cp -r "$SRC/$w" "$LAB/$w" || die "되돌리지 못했습니다."
+  say "$w 을 처음 상태로 되돌렸습니다. 이전 폴더: $(winpath "$bak")"
+}
+
+cmd_doctor() {
+  local out ok=0 warn=0 bad=0
+  mkdir -p "$LAB" 2>/dev/null; out="$LAB/aisec-doctor-$(stamp).txt"; [ -w "$LAB" ] || out=/tmp/aisec-doctor.txt
+  r() { printf '%-6s %-22s %s\n' "$1" "$2" "$3" | tee -a "$out"; case "$1" in 정상) ok=$((ok+1));; 주의) warn=$((warn+1));; 문제) bad=$((bad+1));; esac; }
+  : > "$out"; say "aisec doctor $RELEASE  $(date '+%Y-%m-%d %H:%M')" | tee -a "$out"
+  if is_wsl; then r 정상 "실행 환경" "WSL2 ($(uname -r))"; elif [ -f /.dockerenv ]; then r 정상 "실행 환경" "컨테이너"; else r 정상 "실행 환경" "Linux"; fi
+  local pv; pv="$(python -c 'import sys;print(sys.version.split()[0])' 2>/dev/null)"
+  case "$pv" in 3.11.*) r 정상 "Python" "$pv (/opt/aisec/venv)";; "") r 문제 "Python" "실행 안 됨";; *) r 주의 "Python" "$pv (기준 3.11)";; esac
+  local m
+  for m in numpy pandas matplotlib sklearn torch; do
+    local v; v="$(python -c "import $m;print($m.__version__)" 2>/dev/null)" && r 정상 "$m" "$v" || r 문제 "$m" "불러오기 실패"
+  done
+  python -c 'import torch;x=torch.ones(64,64);assert float((x@x).sum())==64**3' 2>/dev/null && r 정상 "torch 연산" "CPU 계산 정상" || r 문제 "torch 연산" "실패"
+  if [ -f "$LAB/README_FIRST.txt" ]; then
+    local n; n="$(ls -d "$LAB"/Week[0-9][0-9]_* 2>/dev/null | wc -l)"
+    [ "$n" -eq 13 ] && r 정상 "실습 폴더" "Week 13개 · $(winpath "$LAB")" || r 문제 "실습 폴더" "Week 폴더 ${n}개(13개여야 함)"
+    local t="$LAB/.aisec-write-test"; echo ok > "$t" 2>/dev/null && rm -f "$t" && r 정상 "쓰기 권한" "가능" || r 문제 "쓰기 권한" "실습 폴더에 쓸 수 없음"
+  else r 문제 "실습 폴더" "없음('aisec init' 실행)"; fi
+  local memk memg; memk="$(awk '/MemTotal/{print $2}' /proc/meminfo)"; memg=$(( (memk+524288)/1024/1024 ))
+  if [ "$memk" -ge 6000000 ]; then r 정상 "메모리" "${memg}GB"; elif [ "$memk" -ge 3000000 ]; then r 주의 "메모리" "${memg}GB(Week05 LLM 트랙은 어려움)"; else r 문제 "메모리" "${memg}GB(최소 4GB)"; fi
+  local free; free="$(df -Pk "$(readlink -f "$LAB" 2>/dev/null || echo "$HOME")" | awk 'NR==2{print int($4/1024/1024)}')"
+  [ "${free:-0}" -ge 2 ] && r 정상 "빈 디스크" "${free}GB" || r 주의 "빈 디스크" "${free}GB(2GB 이상 권장)"
+  if command -v ollama >/dev/null; then
+    if curl -fs "$OLLAMA_URL/api/tags" >/dev/null 2>&1; then r 정상 "Ollama" "실행 중"; else r 정상 "Ollama" "설치됨(꺼짐, 선택 과제 때 'aisec llm setup')"; fi
+  else r 주의 "Ollama" "없음(Week05 선택 과제만 해당)"; fi
+  say "" | tee -a "$out"; say "정상 $ok · 주의 $warn · 문제 $bad   보고서: $(winpath "$out")" | tee -a "$out"
+  [ "$bad" -eq 0 ]
+}
+
+llm_up() { curl -fs "$OLLAMA_URL/api/tags" >/dev/null 2>&1; }
+cmd_llm() {
+  command -v ollama >/dev/null || die "이 실습실에는 Ollama가 없습니다."
+  case "${1:-status}" in
+    setup)
+      local model="${2:-$DEFAULT_MODEL}" memk; memk="$(awk '/MemTotal/{print $2}' /proc/meminfo)"
+      [ "$memk" -lt 6000000 ] && say "주의: 메모리가 적습니다. 더 작은 모델(예: aisec llm setup qwen2.5:0.5b)을 권합니다."
+      if ! llm_up; then
+        mkdir -p "$HOME/.ollama"; nohup ollama serve >"$HOME/.ollama/serve.log" 2>&1 &
+        for _ in $(seq 1 30); do llm_up && break; sleep 1; done
+        llm_up || die "Ollama를 시작하지 못했습니다. 기록: $HOME/.ollama/serve.log"
+      fi
+      say "모델을 받습니다: $model (1GB 안팎, 처음 한 번)"
+      ollama pull "$model" || die "모델을 받지 못했습니다(인터넷 연결 확인)."
+      say "응답 확인:"; ollama run "$model" "한 문장으로 자기소개를 하세요." 2>/dev/null | head -3
+      say ""; say "준비됐습니다. Week05 폴더에서: python llm_track.py --model $model" ;;
+    status) if llm_up; then say "Ollama 실행 중 ($OLLAMA_URL)"; ollama list; else say "Ollama 꺼짐. 'aisec llm setup'으로 시작합니다."; fi ;;
+    stop) pkill -f 'ollama serve' && say "Ollama를 껐습니다." || say "실행 중인 Ollama가 없습니다." ;;
+    *) die "aisec llm setup [모델] | status | stop" ;;
+  esac
+}
+
+cmd_selftest() {
+  need_lab
+  local exp="${1:-${AISEC_EXPECTED:-}}"
+  if [ -z "$exp" ]; then
+    for c in "$LAB/../AI_Security_Lab_Instructor_Package" "$LAB/AI_Security_Lab_Instructor_Package" "$HOME/AI_Security_Lab_Instructor_Package"; do
+      [ -d "$c" ] && exp="$c" && break
+    done
+  fi
+  local args=("$LAB" --json "$LAB/aisec-selftest-$(stamp).json")
+  if [ -n "$exp" ]; then args+=(--expected "$exp"); say "교수자용 expected: $exp"
+  else say "교수자용 패키지를 찾지 못해 실행 여부만 봅니다. 비교하려면: aisec selftest <교수자용 패키지 폴더>"; fi
+  python /opt/aisec/selftest.py "${args[@]}"
+}
+
+cmd_completion() {
+  cat <<'EOF'
+_aisec() { local c="${COMP_WORDS[COMP_CWORD]}" p="${COMP_WORDS[1]:-}"
+  if [ "$COMP_CWORD" -eq 1 ]; then COMPREPLY=($(compgen -W "check week run submit open reset doctor llm selftest init version help" -- "$c"))
+  elif [ "$COMP_CWORD" -eq 2 ]; then case "$p" in week|run|submit|open|reset) COMPREPLY=($(compgen -W "01 02 03 04 05 06 07 08 09 10 11 12 13" -- "$c"));; llm) COMPREPLY=($(compgen -W "setup status stop" -- "$c"));; esac; fi; }
+complete -F _aisec aisec
+# aisec week NN 은 지금 셸을 그 폴더로 옮긴다.
+aisec() { if [ "${1:-}" = week ] && [ -n "${2:-}" ]; then local d; d="$(command aisec path "$2")" && cd "$d" && AISEC_FROM_FUNC=1 command aisec week "$2"; else command aisec "$@"; fi; }
+EOF
+}
+
+case "${1:-help}" in
+  init) shift; cmd_init "$@" ;;
+  check) cmd_check ;;
+  week) shift; cmd_week "${1:-}" ;;
+  path) shift; wkdir "${1:-}" ;;
+  run) shift; [ $# -ge 1 ] || die "예: aisec run 03"; cmd_run "$@" ;;
+  submit) shift; cmd_submit "${1:-}" ;;
+  open) shift; cmd_open "${1:-}" ;;
+  reset) shift; cmd_reset "${1:-}" ;;
+  doctor) cmd_doctor ;;
+  llm) shift; cmd_llm "$@" ;;
+  selftest) shift; cmd_selftest "${1:-}" ;;
+  completion) cmd_completion ;;
+  version|-v|--version) say "aisec $RELEASE" ;;
+  help|-h|--help) cmd_help ;;
+  *) cmd_help; exit 1 ;;
+esac

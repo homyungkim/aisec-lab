@@ -1,0 +1,3 @@
+﻿증적 ID,연결 장,통제·요구사항,파일명·위치,생성일,승인자,무결성 확인,비고
+예시) EV-06-01,제6장,REQ-04·C-RAG-01,evidence/W06_stage_summary.csv,제출 주차 날짜,AI 위험관리위원회,sha256_12 값(evidence_hashes.csv),
+EV-001,,,,,,,
