@@ -1,0 +1,58 @@
+# 일회용: rc 릴리스·태그와 ghcr rc 태그를 지운다. 'cleanup-rc' 태그를 push하면 돈다. 끝나면 이 파일을 저장소에서 뺀다.
+# ghcr는 태그만 따로 지울 수 없어 이미지 판(version)을 지운다. 지키는 태그가 붙은 판은 건드리지 않는다.
+name: cleanup-rc
+on:
+  push:
+    tags: [ "cleanup-rc" ]
+permissions:
+  contents: write
+  packages: write
+env:
+  RC: "v2027.1-rc1 v2027.1-rc2 v2027.1-rc3 v2027.1-rc4 v2027.1.1-rc1 v2027.1.1-rc2 v2027.1.1-rc3"
+  KEEP: "2027.1 v2027.1 2027.1.1 v2027.1.1"
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 지키는 태그 digest(전)
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          tok=$(curl -fsS "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r .token)
+          acc='application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json'
+          for t in $KEEP; do
+            d=$(curl -fsSI -H "Authorization: Bearer $tok" -H "Accept: $acc" "https://ghcr.io/v2/$repo/manifests/$t" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}')
+            echo "$t $d" | tee -a keep-before.txt
+          done
+      - name: rc 릴리스와 태그 지우기
+        run: |
+          for t in $RC; do
+            gh release delete "$t" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes && echo "릴리스·태그 지움 $t" || echo "릴리스 없음 $t"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$t" >/dev/null 2>&1 && echo "남은 태그 지움 $t" || true
+          done
+      - name: ghcr rc 판 지우기(권한이 없으면 건너뜀)
+        continue-on-error: true
+        run: |
+          owner="$GITHUB_REPOSITORY_OWNER"; pkg=aisec-lab
+          gh api --paginate "users/$owner/packages/container/$pkg/versions" > versions.json
+          jq -c '.[] | {id, tags: .metadata.container.tags}' versions.json | while read -r v; do
+            id=$(jq -r .id <<<"$v"); tags=$(jq -r '.tags | join(" ")' <<<"$v")
+            [ -z "$tags" ] && continue
+            keep=0; rc=1
+            for t in $tags; do
+              for k in $KEEP; do [ "$t" = "$k" ] && keep=1; done
+              case " $RC " in *" $t "*) ;; *) rc=0;; esac
+            done
+            if [ "$keep" = 1 ] || [ "$rc" = 0 ]; then echo "건너뜀 $id [$tags]"; continue; fi
+            gh api -X DELETE "users/$owner/packages/container/$pkg/versions/$id" && echo "판 지움 $id [$tags]"
+          done
+      - name: 지키는 태그 digest(후)와 비교
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          tok=$(curl -fsS "https://ghcr.io/token?scope=repository:$repo:pull" | jq -r .token)
+          acc='application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json'
+          for t in $KEEP; do
+            d=$(curl -fsSI -H "Authorization: Bearer $tok" -H "Accept: $acc" "https://ghcr.io/v2/$repo/manifests/$t" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}')
+            echo "$t $d" | tee -a keep-after.txt
+          done
+          diff keep-before.txt keep-after.txt && echo "지키는 태그 4개 digest 그대로"
