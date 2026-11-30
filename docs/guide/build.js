@@ -7,7 +7,7 @@ const {
   Footer, Header, PageNumber, TableOfContents, PageBreak,
 } = require('docx');
 
-const VER = process.argv[2] || '2027.1';
+const VER = process.argv[2] || '2027.1.1';
 const OUT = process.argv[3] || `AISecLab-Guide-${VER}.docx`;
 const IMG = path.join(__dirname, '..', 'shots'); // docs/shots 의 캡처를 쓴다
 const FONT = '맑은 고딕';
@@ -141,7 +141,7 @@ add(H1('2. 준비'),
     ['권한', 'WSL이 없는 PC만 관리자 권한과 재부팅 한 번', ''],
     ['그 밖의 프로그램', 'Excel 또는 CSV를 여는 프로그램', ''],
   ], [20, 45, 35]),
-  P('Windows on ARM PC는 2027.1 판 설치 프로그램의 대상이 아니다. macOS·Linux는 부록 A의 방법(Docker)으로, 설치 프로그램을 쓸 수 없는 PC는 실습가이드의 ‘방법 B(Python 직접 설치)’로 실습한다.'),
+  P('Windows on ARM PC는 2027.1.1 판 설치 프로그램의 대상이 아니다. macOS·Linux는 부록 A의 방법(Docker)으로, 설치 프로그램을 쓸 수 없는 PC는 실습가이드의 ‘방법 B(Python 직접 설치)’로 실습한다.'),
   P('CPU 가상화가 꺼져 있으면 설치가 멈춘다. 작업 관리자의 [성능] 탭에서 CPU를 누르면 ‘가상화: 사용’인지 확인할 수 있다. ‘사용 안 함’이면 BIOS/UEFI 설정에서 켠다.'),
 );
 
@@ -272,7 +272,7 @@ add(H1('6. 막히는 곳'),
 // 7
 add(H1('7. 업데이트와 제거'),
   H2('7.1 업데이트'),
-  P('`aisec version`으로 지금 판을 확인한다. 새 판이 나오면 Releases 페이지와 교재 자료실에 올라온다. 2027.1 판은 덮어쓰기 설치를 하지 않는다. 제거한 뒤 새 설치 파일로 설치한다. 실습 폴더는 제거해도 남으므로 작업은 그대로 이어진다.'),
+  P('`aisec version`으로 지금 판을 확인한다. 새 판이 나오면 Releases 페이지와 교재 자료실에 올라온다. 2027.1.1 판은 덮어쓰기 설치를 하지 않는다. 제거한 뒤 새 설치 파일로 설치한다. 실습 폴더는 제거해도 남으므로 작업은 그대로 이어진다.'),
   H2('7.2 제거'),
   P('시작 메뉴 > AISec Lab > [AISec Lab 제거]를 실행한다. Windows 설정 > 앱 > 설치된 앱의 ‘AISec Lab ' + VER + '’을 제거해도 된다. 시작 메뉴로 제거하면 계속할지 한 번 묻는다.'),
   FIG('g19-uninstall.png', '시작 메뉴로 제거할 때의 확인 질문', '실습 폴더는 지워지지 않는다는 안내가 함께 나온다.', 2.6),
