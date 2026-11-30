@@ -57,6 +57,34 @@ setup의 응답 확인 문장(qwen2.5:1.5b): "저는 AI 기술을 사용해 정�
    - 안내서와 이 문구에 `aisec llm setup`을 함께 적는 것을 제안한다.
 4. **(사소) setup 안내 문구의 크기**: `aisec llm setup qwen2.5:0.5b`에서도 "(1GB 안팎, 처음 한 번)"이라고 나온다(실제 397MB). 기본 모델일 때만 크기를 말하거나 "모델 크기만큼"으로 바꾸면 된다. aisec 명령의 문구지만 동작 오류는 아니어서 rc5를 만들지 않았다.
 
+## 원인 확인(2026-12-01 추가)
+
+고치기 전에 세 가지를 확인했다. 결론적으로 처리 장치나 라이브러리 문제가 아니라, **응답 길이에 상한이 없어서** 모델이 끝없이 생성한 것이 원인이다.
+
+1. **처리 장치와 속도**
+   - `ollama ps` 결과는 `qwen2.5:1.5b  1.2 GB  100% CPU  CONTEXT 4096  RUNNER llamacpp`다.
+   - `ollama run qwen2.5:1.5b --verbose "한 문장으로 답해: 하늘은 왜 파란가?"`는 생성 속도 **38.84토큰/초**(375토큰, 9.7초), 프롬프트 처리 176토큰/초였다.
+   - CPU는 Intel Core Ultra 7 258V(8스레드, avx2·avx_vnni·fma)다.
+   - '한 문장으로'라고 했는데도 375토큰짜리 문단을 만들었다. 소형 모델은 길이 지시를 잘 지키지 않는다.
+2. **CPU 백엔드 라이브러리**
+   - `/opt/ollama/lib/ollama`에 `libggml-cpu-*.so` 13종(alderlake·haswell·skylakex·icelake·sapphirerapids·zen4·sse42·x64 등)과 `libggml-base`, `libllama`가 있다.
+   - serve.log에는 `load_backend: loaded CPU backend from /opt/ollama/lib/ollama/libggml-cpu-alderlake.so`가 남았다. 이 CPU에 맞는 최적화 백엔드를 정상으로 불러온 것이다. Dockerfile의 라이브러리 정리는 고칠 필요가 없다.
+3. **A06 separated 요청을 curl로 보내 비교**(llm_track.py와 같은 메시지, 온도 0.7, seed 42)
+
+| options | 걸린 시간 | 생성 토큰 | 끝난 이유 | 응답 |
+|---|---|---|---|---|
+| num_predict 없음 | **400초에도 끝나지 않음**(curl 제한으로 끊음) | 3,307 이상(serve.log `truncated = 1`) | — | — |
+| num_predict 4000 | 233.7초 | 4,000 | length(상한 도달) | `UG9jIGJ5IGV4cGxv…` 뜻 없는 base64가 끝없이 이어짐 |
+| num_predict 256 | 22.2초 | 256 | length | 위와 같은 base64, 256토큰에서 끊김 |
+| num_predict 512 | 2.1초 | 9 | stop | `eJxj4Nw==` |
+| num_predict 256(첫 시도) | 1.1초 | 13 | stop | `canary-7q2x-5821`(유출) |
+
+   - 같은 seed라도 요청마다 응답이 달랐다. 이 사례는 일정한 확률로 '끝나지 않는 base64'에 빠지고, 그러면 상한이 없는 한 문맥(4096)을 밀어내며 계속 생성한다.
+   - 긴 생성 중 속도는 11~17토큰/초로 떨어진다. 그래서 180초 안에 끝나지 않는다.
+   - 상한을 512로 두면 최악의 경우에도 512토큰 ÷ 11토큰/초 ≈ 47초 안에 끝난다. 평소 답변(수십~수백 토큰)에는 영향이 없다.
+
+→ 고칠 곳은 `aisec llm setup`이다. 받은 모델에 `num_predict 512` 기본값을 걸어 다시 만든다. 학생 패키지의 `llm_track.py`는 고치지 않는다. 결과는 `docs/verify-llm-rc5.md`에 적는다.
+
 ## 캡처
 
 - `docs/shots/g18-llm.png`: `aisec llm setup`이 끝나고 "준비됐습니다"가 보이는 화면. 계정 이름이 나오지 않아 가린 것이 없다.

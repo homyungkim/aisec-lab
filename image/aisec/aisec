@@ -158,7 +158,17 @@ cmd_doctor() {
   [ "$bad" -eq 0 ]
 }
 
-llm_up() { curl -fs "$OLLAMA_URL/api/tags" >/dev/null 2>&1; }
+llm_up() { curl -fs --max-time 3 "$OLLAMA_URL/api/tags" >/dev/null 2>&1; }
+# 응답 길이 상한. 소형 모델은 가끔 끝나지 않는 출력(예: 뜻 없는 base64)에 빠져, llm_track.py의 요청 제한(180초)을 넘긴다.
+# 받은 모델을 같은 이름으로 다시 만들어 기본값을 건다. pull을 다시 하면 풀리므로 setup은 항상 pull → create 순서다.
+LLM_NUM_PREDICT=512
+llm_np() { ollama show "$1" --parameters 2>/dev/null | awk '$1=="num_predict"{print $2}'; }
+llm_cap() {
+  local mf; mf="$(mktemp)" || return 1
+  printf 'FROM %s\nPARAMETER num_predict %s\n' "$1" "$LLM_NUM_PREDICT" > "$mf"   # 'ollama create -f -'(표준 입력)는 0.40에서 안 됨
+  ollama create "$1" -f "$mf" >/dev/null 2>&1; local rc=$?; rm -f "$mf"
+  [ "$rc" -eq 0 ] && [ "$(llm_np "$1")" = "$LLM_NUM_PREDICT" ]
+}
 cmd_llm() {
   command -v ollama >/dev/null || die "이 실습실에는 Ollama가 없습니다."
   case "${1:-status}" in
@@ -166,16 +176,28 @@ cmd_llm() {
       local model="${2:-$DEFAULT_MODEL}" memk; memk="$(awk '/MemTotal/{print $2}' /proc/meminfo)"
       [ "$memk" -lt 6000000 ] && say "주의: 메모리가 적습니다. 더 작은 모델(예: aisec llm setup qwen2.5:0.5b)을 권합니다."
       if ! llm_up; then
-        mkdir -p "$HOME/.ollama"; nohup ollama serve >"$HOME/.ollama/serve.log" 2>&1 &
+        mkdir -p "$HOME/.ollama"; setsid nohup ollama serve >"$HOME/.ollama/serve.log" 2>&1 </dev/null &
         for _ in $(seq 1 30); do llm_up && break; sleep 1; done
-        llm_up || die "Ollama를 시작하지 못했습니다. 기록: $HOME/.ollama/serve.log"
+        llm_up || die "Ollama를 시작하지 못했습니다. 'aisec llm setup'을 다시 실행하고, 그래도 안 되면 기록을 보세요: $HOME/.ollama/serve.log"
       fi
-      say "모델을 받습니다: $model (1GB 안팎, 처음 한 번)"
+      if [ "$model" = "$DEFAULT_MODEL" ]; then say "모델을 받습니다: $model (약 1GB, 처음 한 번)"; else say "모델을 받습니다: $model (처음 한 번)"; fi
       ollama pull "$model" || die "모델을 받지 못했습니다(인터넷 연결 확인)."
+      llm_cap "$model" || die "응답 길이 상한(num_predict $LLM_NUM_PREDICT)을 걸지 못했습니다. 'aisec llm setup $model'을 다시 실행하세요."
+      say "응답 길이 상한: num_predict $LLM_NUM_PREDICT"
       say "응답 확인:"; ollama run "$model" "한 문장으로 자기소개를 하세요." 2>/dev/null | head -3
       say ""; say "준비됐습니다. Week05 폴더에서: python llm_track.py --model $model" ;;
-    status) if llm_up; then say "Ollama 실행 중 ($OLLAMA_URL)"; ollama list; else say "Ollama 꺼짐. 'aisec llm setup'으로 시작합니다."; fi ;;
-    stop) pkill -f 'ollama serve' && say "Ollama를 껐습니다." || say "실행 중인 Ollama가 없습니다." ;;
+    status)
+      if llm_up; then
+        say "Ollama 실행 중 ($OLLAMA_URL)"
+        local name np
+        while read -r name _; do
+          np="$(llm_np "$name")"
+          say "  $name  응답 길이 상한: ${np:-없음(다시 걸기: aisec llm setup $name)}"
+        done < <(ollama list 2>/dev/null | awk 'NR>1{print $1}')
+      else
+        say "Ollama 꺼짐. 'aisec llm setup'으로 시작합니다."
+      fi ;;
+    stop) pkill -f 'ollama serve' && say "Ollama를 껐습니다. (받은 모델이 있으면 새 터미널을 열 때 다시 켜집니다)" || say "실행 중인 Ollama가 없습니다." ;;
     *) die "aisec llm setup [모델] | status | stop" ;;
   esac
 }

@@ -59,10 +59,11 @@ COPY motd.txt /etc/motd
 COPY aisec/aisec /usr/local/bin/aisec
 COPY aisec/selftest.py /opt/aisec/selftest.py
 COPY aisec/entrypoint.sh /opt/aisec/entrypoint.sh
+COPY aisec/profile.sh /etc/profile.d/aisec.sh
 COPY lab/ /opt/aisec/lab/
 RUN chmod 0755 /usr/local/bin/aisec /opt/aisec/entrypoint.sh \
+ && chmod 0644 /etc/profile.d/aisec.sh \
  && echo "${LAB_RELEASE}" > /opt/aisec/RELEASE \
- && printf 'export PATH=/opt/aisec/venv/bin:$PATH\nexport MPLBACKEND=Agg\n' > /etc/profile.d/aisec.sh \
  && { echo 'export PATH=/opt/aisec/venv/bin:$PATH MPLBACKEND=Agg LANG=ko_KR.UTF-8'; \
       echo '[ -f /etc/motd ] && [ -z "$AISEC_QUIET" ] && cat /etc/motd'; \
       echo 'cd ~/aisec-lab 2>/dev/null || true'; \
