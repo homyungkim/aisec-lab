@@ -5,3 +5,4 @@ setup/
 *.tar.gz
 windows/AISecLab-Guide-*.pdf
 __pycache__/
+docs/shots/capkey.log

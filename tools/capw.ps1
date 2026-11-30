@@ -1,7 +1,7 @@
 ﻿# Capture a window chosen by title (regex) or process name: bring it to front, optionally resize, save PNG.
 #   powershell -ExecutionPolicy Bypass -File tools\capw.ps1 <Name> -Title <regex> [-Proc <name>] [-W 1900 -H 1200] [-Delay 1.2] [-NoActivate]
 param([Parameter(Mandatory=$true)][string]$Name, [string]$Title = '.', [string]$Proc = '',
-      [int]$W = 0, [int]$H = 0, [double]$Delay = 1.2, [string]$Keys = '', [switch]$NoActivate, [switch]$List,
+      [int]$W = 0, [int]$H = 0, [double]$Delay = 1.2, [string]$Keys = '', [switch]$Print, [switch]$NoActivate, [switch]$List,
       [string]$OutDir = "C:\Projects\aisec-lab\docs\shots")
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -49,7 +49,7 @@ if (-not $NoActivate) {
   }
 }
 Start-Sleep -Milliseconds 300
-$front = ([CW]::GetForegroundWindow() -eq $hw)
+$front = ([CW]::GetForegroundWindow() -eq $hw) -and -not $Print   # -Print: always render the window itself (safe when other windows cover it)
 if (-not $front -and $Keys) { Write-Error 'target window is not in front; no keys sent, nothing captured'; exit 2 }
 if ($W -gt 0 -and $H -gt 0) { [CW]::MoveWindow($hw, 40, 20, $W, $H, $true) | Out-Null; Start-Sleep -Milliseconds 500 }
 if ($Keys) { Add-Type -AssemblyName System.Windows.Forms; Start-Sleep -Milliseconds 400; [System.Windows.Forms.SendKeys]::SendWait($Keys) }
@@ -72,6 +72,7 @@ if ($front) {
 $out = Join-Path $OutDir "$Name.png"; $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose()
 "$out  ${w}x${h}  [$(@($cands)[0].Title)]"
+
 
 
 

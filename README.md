@@ -5,7 +5,7 @@
 Windows에서는 그 이미지를 실습 전용 WSL 배포판(`aisec-lab`)으로 가져온다.
 PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는다.
 
-> 현재 상태: 2027.1 준비 중(1단계: 이미지와 `aisec` 명령). 설치 프로그램은 아직 배포하지 않는다.
+> 현재 상태: 2027.1 정식판(2026-12). Windows 11에서 설치·제거·재설치와 실행형 Week 7개 결과를 확인했다. 실습 안내서: docs/AISecLab-Guide-2027.1.pdf
 
 ## 폴더
 
