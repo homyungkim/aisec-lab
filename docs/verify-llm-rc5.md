@@ -134,3 +134,24 @@ rc3에서 새로 나온 문제는 없다.
 | 안내서 PDF | 릴리스에 `AISecLab-Guide-2027.1.1.pdf`(2,889,947바이트)가 붙었다. SHA-256 `76c756e6…`이 저장소의 파일과 같다 |
 
 ghcr digest는 익명 토큰으로 manifest를 HEAD 요청해 확인했다. 설치 시험은 rc3에서 끝냈으므로 다시 하지 않았다. 정식판은 rc3와 Week05·자동 시작 관련 코드가 같고, 바뀐 것은 안내서와 release.yml뿐이다.
+
+## 마무리 정리(2026-12-01)
+
+지우기 전에 목록을 보여 드리고 확인을 받은 범위만 지웠다. 최종 설치 파일은 출판사 전달 폴더에 있고 SHA-256 `5dbb99e6…`을 확인했다.
+
+| 범위 | 지운 것 |
+|---|---|
+| 저장소(git이 무시하는 파일) | `_xfer/`(`aisec-lab-src.tar`, `cap.ps1`, `release.yml`), `docs/shots/capkey.log` |
+| 저장소(커밋) | `docs/guide/실습가이드_v1.7.docx`를 전달본과 같게 커밋(aa368d4). `.github/workflows/retag.yml`과 일회용 `cleanup-rc.yml`을 뺐다 |
+| Downloads | `AISecLab-Setup-2027.1.exe`와 `.sha256`, 폴더 `rc3`·`rc4`·`aisec-rc2`·`aisec-rc3`·`aisec-2027.1.1` 전체(설치 파일 7개, `.sha256` 7개, `build-report.txt` 4개, 안내서 PDF 1개) |
+| %TEMP% | `aisec-lab-install-*.log` 12개. 실습실 배포판 `/tmp`의 시험 스크립트(`r3a.sh`, `r3c.sh`, `mem.log`, `r3b.done`). 지금 세션이 쓰는 `%TEMP%\claude\`와, 만든 사람이 확실하지 않은 WSL 관련 파일, `gf_new.sh`는 두었다 |
+| C:\aisec-selftest-tmp, 메모장 탭 | 정리할 때 이미 없었다 |
+| %USERPROFILE%\AISecLab | `aisec-doctor-*.txt` 18개. Week05의 `W05_llm_*.csv`는 `aisec reset 05`로 이미 지워져 없었다. 다른 실습 파일은 건드리지 않았다 |
+| GitHub 릴리스·태그 | `v2027.1-rc1`~`rc4`, `v2027.1.1-rc1`~`rc3` 7개(일회용 워크플로 cleanup-rc, Actions run 46523667623, GITHUB_TOKEN). 트리거 태그 `cleanup-rc`는 원격에서 지웠다 |
+| ghcr | rc 태그 7개가 붙은 이미지 판 7개. 각 판에는 rc 태그만 붙어 있었고, 지키는 태그가 붙은 판은 건너뛰도록 했다 |
+
+정리한 뒤 익명으로 확인한 상태:
+
+- GitHub Releases: `v2027.1`, `v2027.1.1` 두 개(둘 다 정식판). 원격 태그도 이 둘뿐이다.
+- ghcr 태그: `2027.1`, `v2027.1`, `2027.1.1`, `v2027.1.1` 네 개뿐이다.
+- `:2027.1` = `:v2027.1` = `sha256:24a7bdb64701c7d5d4c2b4e1d49fe3b4020198f90f742a57e15e53ed9b6ec534`, `:2027.1.1` = `:v2027.1.1` = `sha256:2b8a8f58dde8a2c6a77c710a9f5b74897fa4db8aaee6aeceb84531196d27c5e1`이고, 지우기 전과 같다(워크플로 안에서도 전후를 비교함).
