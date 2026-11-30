@@ -14,6 +14,7 @@
 | w03-plot.png | 사진 앱: `W03_accuracy.png` | 없음 |
 | w04-text.png | 메모장: `data\example_requirements.txt` | 메모장의 다른 탭 이름 |
 | w05-run.png | `aisec week 05` → `python student_lab.py`(네 모드 ASR 표) | 완료 경로 사용자 이름 |
+| w05-llm.png | (2026-12-01 추가) `python llm_track.py`(기본값: qwen2.5:1.5b, 반복 1회, 온도 0) 결과 표. 인계 문서의 `--repeat 3 --temperature 0.7`은 시간 초과로 멈춰서 기본값으로 찍었다(`docs/verify-llm-rc4.md` 문제 1) | "완료:" 뒤 경로 전체 |
 | w05-plot.png | 사진 앱: `W05_comparison.png` | 없음 |
 | w06-run.png | `aisec week 06` → `python student_lab.py` | 저장 위치 사용자 이름 |
 | w07-policy.png | 메모장: `submission\20261234_홍길동_W07_policy.json`(템플릿을 복사한 상태) | 메모장의 다른 탭 이름 |
