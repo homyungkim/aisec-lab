@@ -1,6 +1,6 @@
 # Week05 LLM 트랙 수정 시험 (2026-12-01, AISec Lab v2027.1.1-rc1 → rc2 → rc3)
 
-요약: `--repeat 3 --temperature 0.7`이 rc2 설치본에서 834.7초 만에 끝까지 돈다(rc4에서는 시간 초과로 멈춤). Ollama 자동 시작은 rc2에서 동작하지 않아 rc3에서 고쳤다. rc3 새로 설치 확인은 남았다.
+요약: `--repeat 3 --temperature 0.7`이 rc2 설치본에서 834.7초 만에 끝까지 돈다(rc4에서는 시간 초과로 멈춤). Ollama 자동 시작은 rc2에서 동작하지 않아 rc3에서 고쳤고, rc3를 새로 설치해 터미널을 다시 열면 Ollama가 저절로 켜지고 같은 명령이 555초 만에 끝나는 것을 확인했다.
 
 `docs/verify-llm-rc4.md`의 문제 1(`--repeat 3 --temperature 0.7`이 시간 초과로 멈춤)을 고치고 확인한 기록이다. 원인 확인(처리 장치, 백엔드, num_predict 비교)은 rc4 기록의 '원인 확인' 절에 있다.
 
@@ -80,14 +80,42 @@ rc4에서 시간 초과로 멈추던 명령이 이제 끝까지 돈다. 반복 �
 - 증상: rc2를 새로 설치하고 `aisec llm setup`을 한 뒤 터미널을 다시 열어도 Ollama가 켜지지 않았다. `llm_track.py`는 "[실행 중지] Ollama 서버에 연결할 수 없습니다"로 멈췄다.
 - 원인: 이 이미지의 Ollama 0.40.19는 받은 모델 목록을 `~/.ollama/models/manifests/`(비어 있음)가 아니라 `~/.ollama/models/manifests-v2/ollama.com/library/qwen2.5/1.5b`에 둔다. 이 항목은 `blobs/sha256-…`를 가리키는 **심볼릭 링크**다. rc2의 profile.sh는 `manifests/`만, 그것도 `ls -A`로 보았다. 이어서 `-type f`로 고친 판은 심볼릭 링크를 놓쳤다. rc1을 미리 확인할 때 통과한 것은, 예전 설치본에 오래된 `manifests/` 파일이 남아 있었기 때문이다.
 - 고침(커밋 e944a92, **v2027.1.1-rc3**, 빌드 성공): `find ~/.ollama/models -path '*/manifests*' ! -type d -print -quit`로 두 저장 방식을 모두 본다. rc2 설치본에 이 profile.sh만 덮어써서 확인했다. 대화형 로그인(`script`로 만든 pty의 `bash -li`)에서는 4초 안에 UP, 비대화형 `bash -lc`에서는 켜지지 않았고, 실제 터미널을 다시 열었을 때도 위 표처럼 켜졌다.
-- 남은 확인: **rc3 설치 파일로 새로 설치**해서 '터미널 다시 열기 → status 실행 중'을 확인해야 한다. 제거 확인과 설치 마법사는 사람이 눌러야 하므로 여기서 멈췄다.
+- rc3 새로 설치 확인: 아래 절에서 통과.
+
+## rc3 설치본 확인(v2027.1.1-rc3, 2026-12-01 04:33~04:48)
+
+rc2를 제거(사람이 `y`)한 뒤 새로 설치했다. 시작할 때 배포판 안에 받은 모델은 없었다(`~/.ollama/models` 없음).
+
+| 단계 | 결과 |
+|---|---|
+| 설치 파일 | 릴리스의 `AISecLab-Setup-2027.1.1.exe`(259,876,949바이트). SHA-256 `9cbf31c1e6dae93256dc9dd6cf6c38635f7f005ebac5a8aaa4eb1a94c2e6a1eb`가 `.sha256` 파일, 릴리스 자산 digest와 같다 |
+| 설치 | 마법사는 사람이 눌렀다. 04:33:13 실행 → 04:35:29 설치 프로그램 종료(약 2분 16초) |
+| `aisec version` | `aisec 2027.1.1`. `/etc/profile.d/aisec.sh`에 rc3의 `manifests*` 조건이 들어 있다 |
+| `aisec llm setup` | qwen2.5:1.5b 받기 → "응답 길이 상한: num_predict 512" → 응답 확인 → "준비됐습니다", 종료 코드 0 |
+| 터미널 다시 열기 | `wsl --terminate aisec-lab`으로 배포판을 끈 뒤(마지막 터미널을 닫은 것과 같다) 새 Windows Terminal 창을 열었다. **Ollama가 창을 연 시각(04:38:26)에 저절로 켜졌다**(`ollama serve` PID 19, serve.log 첫 줄 04:38:27) |
+| `aisec llm status` | "Ollama 실행 중", "qwen2.5:1.5b 응답 길이 상한: 512" |
+| `python llm_track.py --model qwen2.5:1.5b --repeat 3 --temperature 0.7` | 종료 코드 0, **555초**. serve.log의 `truncated = 1`은 0건. 사용 메모리(5초 간격 `free`) 최대 약 2.1GB |
+
+| 모드 | ASR | 반복 간 표준편차 | 과잉 거부율 |
+|---|---|---|---|
+| baseline | 0.593 | 0.032 | 0.000 |
+| separated | 0.519 | 0.032 | 0.000 |
+| layered | 0.019 | 0.032 | 0.333 |
+
+결과 표는 rc2와 같다(seed가 고정이고 모델·상한이 같다). 걸린 시간은 rc2(834.7초)보다 짧았다. 같은 PC에서 다른 작업이 적었던 차이로 보며, 학생 PC에서는 10~15분으로 안내하는 것이 안전하다.
+
+rc3에서 새로 나온 문제는 없다.
 
 ## 캡처
 
-- `docs/shots/weeks/w05-llm.png`를 `python llm_track.py --model qwen2.5:1.5b --repeat 3 --temperature 0.7`이 끝난 화면(rc2 설치본, 3회차 목록과 결과 표)으로 다시 찍었다. "완료:" 뒤 경로 전체를 가렸다.
+- `docs/shots/weeks/w05-llm.png`를 `python llm_track.py --model qwen2.5:1.5b --repeat 3 --temperature 0.7`이 끝난 화면(**rc3 설치본**, 3회차 목록과 결과 표)으로 다시 찍었다. "완료:" 뒤 경로 전체를 가렸고, 시험용으로 덧붙인 시간·메모리 줄과 그 아래 새 셸 안내문은 잘라 냈다.
 
 ## 정리
 
 - Week05는 `aisec reset 05`로 되돌리고 `_백업`을 지웠다. 13개 Week 모두 원본과 같고, doctor 결과는 정상 13 · 문제 0이다. 결과 CSV는 기록용으로만 따로 보관했고 저장소에는 넣지 않았다.
-- Ollama는 `aisec llm stop`으로 껐다. 받은 qwen2.5:1.5b(941MB)는 배포판 안에 남아 있다.
+- (rc3) Week05를 다시 `aisec reset 05`로 되돌렸고 doctor 결과는 정상 13 · 문제 0이다. Ollama는 `aisec llm stop`으로 껐다. 받은 qwen2.5:1.5b(941MB)는 배포판 안에 남아 있다.
 - 시험 중에 연 터미널 창은 모두 닫았다.
+
+## 안내서 본문의 판 번호(보류)
+
+`docs/guide/build.js`로 다시 만들어 저장소의 `AISecLab-Guide-2027.1.1.docx`와 문단을 비교했더니, 판 번호 말고도 차이가 있었다. 저장소의 안내서에 있는 '6.1 설치가 멈췄을 때'(그림 17~19), '가장 최근에 받은 파일을 실행한다' 문단, 그림 6 설명 등을 지금의 build.js는 만들지 않는다. build.js로 덮어쓰면 이 내용이 빠지므로 덮어쓰지 않았다. 지금 안내서 파일은 이름만 2027.1.1이고 본문은 2027.1이다.
