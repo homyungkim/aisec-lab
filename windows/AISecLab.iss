@@ -95,7 +95,9 @@ begin
     else
       WizardForm.FinishedHeadingLabel.Caption := 'AISec Lab 설치를 마치지 못했습니다';
     WizardForm.FinishedLabel.Caption := InstallErrorText(InstallRC) + #13#10#13#10 +
-      '설치 기록: ' + InstallLog + #13#10#13#10 + '마침을 누르면 설치 프로그램을 닫습니다.';
+      '설치 기록: %TEMP%\' + ExtractFileName(InstallLog) + #13#10#13#10 + '마침을 누르면 설치 프로그램을 닫습니다.';   // 전체 경로는 길어서 잘린다(rc3 시험)
     WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
+    // rc3에서 마지막 줄이 보이지 않았다. 아래 여백까지 늘려 둔다.
+    WizardForm.FinishedLabel.Height := WizardForm.FinishedLabel.Height + ScaleY(60);
   end;
 end;

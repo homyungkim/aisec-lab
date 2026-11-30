@@ -29,7 +29,8 @@ trap { Fail "예상하지 못한 오류: $_" 1 }
 # 설치 기록(Start-Transcript)에 한글 글자 사이가 벌어져 남는다. WSL_UTF8=1은 wsl.exe 자신의 메시지도 UTF-8로 내게 한다.
 $env:WSL_UTF8 = '1'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-function Invoke-Lab { & wsl.exe -d $Distro -u student -- @args | ForEach-Object { Write-Host $_ } }
+# 출력을 다 받은 뒤 찍는다. wsl.exe가 도는 동안 함께 찍으면 줄바꿈 뒤 맨 앞으로 돌아가지 않아 줄이 계단처럼 밀린다(rc3 시험).
+function Invoke-Lab { $out = & wsl.exe -d $Distro -u student -- @args; $code = $LASTEXITCODE; $out | ForEach-Object { Write-Host $_ }; $global:LASTEXITCODE = $code }
 Start-Transcript -Path $log -Append | Out-Null
 
 Write-Host "`n[1/5] 사전 점검"
@@ -78,8 +79,10 @@ Write-Host "`n[3/5] 배포판 가져오기"
 $existing = (wsl.exe -l -q) -replace "`0", '' | Where-Object { $_.Trim() -eq $Distro }
 if ($existing) { Fail "이미 '$Distro' 배포판이 있습니다. 다시 설치하려면 먼저 시작 메뉴 > AISec Lab > AISec Lab 제거를 실행하세요(실습 폴더는 지워지지 않습니다)." 5 }
 New-Item -ItemType Directory -Force -Path "$InstallDir\wsl" | Out-Null
-wsl.exe --import $Distro "$InstallDir\wsl" $Rootfs --version 2
-if ($LASTEXITCODE -ne 0) { Fail "wsl --import 실패(코드 $LASTEXITCODE)" }
+Say "배포판을 가져오는 중입니다(1분 안팎)..."
+$out = & wsl.exe --import $Distro "$InstallDir\wsl" $Rootfs --version 2; $code = $LASTEXITCODE
+$out | Where-Object { $_ -and $_ -notmatch '%' } | ForEach-Object { Say $_.Trim() }   # 진행률 줄은 빼고 결과 문구만
+if ($code -ne 0) { Fail "wsl --import 실패(코드 $code)" }
 wsl.exe --terminate $Distro *> $null   # wsl.conf(기본 사용자 student)를 적용하려고 한 번 내렸다 올린다
 Say "배포판 '$Distro' 등록: $InstallDir\wsl"
 
