@@ -9,12 +9,27 @@ param(
   [string]$Distro  = "aisec-lab",
   [string]$InstallDir = "$env:LOCALAPPDATA\AISecLab",
   [string]$WorkDir = "$env:USERPROFILE\AISecLab",
+  [string]$LogPath = "",     # 설치 프로그램이 넘겨 준다(마법사가 같은 경로를 안내한다)
+  [switch]$NoPause,          # 무인 설치: 끝나도 기다리지 않는다
   [switch]$SkipShortcuts
 )
+# 종료 코드: 0 정상, 1 일반 오류, 3 CPU 가상화 꺼짐, 4 디스크 부족, 5 배포판이 이미 있음, 10 WSL 설치 후 재부팅 필요, 20 진단 문제
 $ErrorActionPreference = 'Stop'
+$log = if ($LogPath) { $LogPath } else { Join-Path $env:TEMP "aisec-lab-install-$(Get-Date -Format yyyyMMdd-HHmmss).log" }
+# 성공이면 10초 뒤 창을 닫고, 실패면 학생이 문구를 읽을 수 있게 Enter를 누를 때까지 둔다.
+function Close-Window($code) {
+  if ($NoPause) { return }
+  if ($code -eq 0) { Write-Host "`n10초 뒤 이 창을 닫습니다."; Start-Sleep -Seconds 10 }
+  else { Write-Host "`n설치 기록: $log" -ForegroundColor Yellow; try { Read-Host "Enter를 누르면 이 창을 닫습니다" | Out-Null } catch {} }
+}
 function Say($m, $c = "Gray") { Write-Host "  $m" -ForegroundColor $c }
-function Fail($m, $code = 1) { Write-Host "[오류] $m" -ForegroundColor Red; try { Stop-Transcript | Out-Null } catch {}; exit $code }
-$log = Join-Path $env:TEMP "aisec-lab-install-$(Get-Date -Format yyyyMMdd-HHmm).log"
+function Fail($m, $code = 1) { Write-Host "[오류] $m" -ForegroundColor Red; try { Stop-Transcript | Out-Null } catch {}; Close-Window $code; exit $code }
+trap { Fail "예상하지 못한 오류: $_" 1 }
+# 배포판 안 명령(aisec doctor 등)의 UTF-8 출력을 PowerShell이 문자열로 받아 찍는다. 콘솔에 바로 쓰게 두면
+# 설치 기록(Start-Transcript)에 한글 글자 사이가 벌어져 남는다. WSL_UTF8=1은 wsl.exe 자신의 메시지도 UTF-8로 내게 한다.
+$env:WSL_UTF8 = '1'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+function Invoke-Lab { & wsl.exe -d $Distro -u student -- @args | ForEach-Object { Write-Host $_ } }
 Start-Transcript -Path $log -Append | Out-Null
 
 Write-Host "`n[1/5] 사전 점검"
@@ -44,7 +59,7 @@ try { wsl.exe --status *> $null; $wslOk = ($LASTEXITCODE -eq 0) } catch { $wslOk
 if (-not $wslOk) {
   Say "WSL을 설치합니다. 관리자 권한이 필요하고, 끝나면 재부팅해야 합니다."
   Start-Process wsl.exe -ArgumentList '--install','--no-distribution' -Verb RunAs -Wait
-  Say "재부팅한 뒤 설치 프로그램을 다시 실행하세요." "Yellow"; Stop-Transcript | Out-Null; exit 10
+  Say "재부팅한 뒤 설치 프로그램을 다시 실행하세요." "Yellow"; Stop-Transcript | Out-Null; Close-Window 10; exit 10
 }
 # wsl --update는 새 버전이 있으면 수백 MB를 받고 몇 분씩 걸린다(NetSec Lab 2026-11-29 시험: 6분 반).
 # 그래서 WSL이 2.1.5보다 낮거나 --version이 없는 옛 inbox WSL일 때만 부른다.
@@ -72,10 +87,10 @@ Write-Host "`n[4/5] 실습 폴더와 진단"
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 $wslWork = (wsl.exe -d $Distro -u student -- wslpath -a ($WorkDir -replace '\\','/') | Out-String).Trim()
 if (-not $wslWork) { Fail "실습 폴더 경로를 배포판에서 찾지 못했습니다: $WorkDir" }
-wsl.exe -d $Distro -u student -- env AISEC_QUIET=1 aisec init "$wslWork"
+Invoke-Lab env AISEC_QUIET=1 aisec init "$wslWork"
 if ($LASTEXITCODE -ne 0) { Fail "실습 폴더를 만들지 못했습니다(코드 $LASTEXITCODE)" }
 Say "실습 폴더: $WorkDir"
-wsl.exe -d $Distro -u student -- env AISEC_QUIET=1 aisec doctor
+Invoke-Lab env AISEC_QUIET=1 aisec doctor
 $rc = $LASTEXITCODE
 
 Write-Host "`n[5/5] 바로가기"
@@ -91,7 +106,12 @@ if (-not $SkipShortcuts) {
   $u = Join-Path $PSScriptRoot "uninstall.ps1"; if ((Test-Path $u) -and -not (Test-Path "$InstallDir\uninstall.ps1")) { Copy-Item $u "$InstallDir\uninstall.ps1" }
   Say "시작 메뉴 > AISec Lab"
 }
-Stop-Transcript | Out-Null
-if ($rc -ne 0) { Write-Host "`n설치는 끝났지만 진단에서 문제가 나왔습니다. 위 '문제' 줄과 설치 기록($log)을 확인하세요." -ForegroundColor Yellow; exit 20 }
+if ($rc -ne 0) {
+  Write-Host "`n설치는 끝났지만 진단에서 문제가 나왔습니다. 위 '문제' 줄과 설치 기록을 확인하세요." -ForegroundColor Yellow
+  Stop-Transcript | Out-Null; Close-Window 20; exit 20
+}
 Write-Host "`n설치가 끝났습니다. 시작 메뉴의 'AISec Lab 터미널'을 열고 aisec check 를 입력하세요." -ForegroundColor Green
 Write-Host "실습 폴더: $WorkDir (Excel·탐색기로 열 수 있고, 실습실을 제거해도 남습니다)"
+Stop-Transcript | Out-Null
+Close-Window 0
+exit 0

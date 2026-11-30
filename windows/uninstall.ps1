@@ -3,8 +3,9 @@
 param([string]$Distro = "aisec-lab", [string]$InstallDir = "$env:LOCALAPPDATA\AISecLab", [switch]$Yes)
 $ErrorActionPreference = 'Continue'
 if (-not $Yes) {
-  $a = Read-Host "AISec Lab을 제거합니다. 실습 폴더($env:USERPROFILE\AISecLab)는 남습니다. 계속할까요? (Y/n)"
-  if ($a -eq 'n' -or $a -eq 'N') { exit 0 }
+  # 기본값은 '아니오'다. Enter만 누르면 제거하지 않는다(rc2 시험에서 실수로 제거된 일이 있었다).
+  $a = Read-Host "AISec Lab을 제거합니다. 실습 폴더($env:USERPROFILE\AISecLab)는 남습니다. 계속할까요? (y/N)"
+  if ("$a".Trim() -notmatch '^(y|yes|예)$') { Write-Host "제거하지 않았습니다."; Start-Sleep -Seconds 3; exit 0 }
 }
 $exists = (wsl.exe -l -q) -replace "`0", '' | Where-Object { $_.Trim() -eq $Distro }
 if ($exists) {
