@@ -1,7 +1,7 @@
 # AISec Lab 실습 이미지
 # 같은 이미지를 두 가지로 쓴다.
 #   1) Windows: `docker export`로 rootfs tar를 뽑아 `wsl --import aisec-lab`(설치 프로그램이 한다)
-#   2) macOS·Linux: docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.1
+#   2) macOS·Linux: docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.2
 #
 # 빌드: tools/build-rootfs.sh (프록시 CA가 필요한 빌드 환경이면 PROXY_CA_FILE을 준다. 이미지에는 남지 않는다.)
 # 기준: 2026-11-30 리눅스 Python 3.11에서 실행형 Week 7개가 교수자용 expected와 같음을 확인했다.
@@ -9,7 +9,7 @@
 ARG BASE=python:3.11-slim-trixie
 FROM ${BASE}
 
-ARG LAB_RELEASE=2027.1.1
+ARG LAB_RELEASE=2027.1.2
 ARG TORCH_VERSION=2.15.0
 # Ollama: CPU용 실행 파일과 CPU 백엔드만 넣는다(GPU 라이브러리 제외). 모델은 넣지 않는다.
 ARG OLLAMA_VERSION=latest

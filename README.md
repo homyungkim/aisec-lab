@@ -5,7 +5,7 @@
 Windows에서는 그 이미지를 실습 전용 WSL 배포판(`aisec-lab`)으로 가져온다.
 PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는다.
 
-> 현재 상태: 2027.1 정식판(2026-12), 2027.1.1 시험 중(Week05 LLM 트랙의 응답 길이 상한과 Ollama 자동 시작). Windows 11에서 설치·제거·재설치와 실행형 Week 7개 결과를 확인했다. 실습 안내서: docs/AISecLab-Guide-2027.1.1.pdf
+> 현재 상태: 2027.1.2 정식판(2026-12-02). 2027.1.1에서 바뀐 것은 실습 패키지 Week README_FIRST.txt의 [이 실습을 하는 이유](실습가이드 v1.8과 같은 내용)뿐이며, 실습 코드·데이터·Python 패키지는 그대로다. 실습 안내서: docs/AISecLab-Guide-2027.1.2.pdf
 
 ## 폴더
 
@@ -32,7 +32,7 @@ PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는
 
 ```bash
 mkdir -p ~/AISecLab
-docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.1
+docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.2
 ```
 
 처음 실행하면 비어 있는 `~/AISecLab`에 학생용 패키지를 복사한다. 이후는 Windows와 같다.
