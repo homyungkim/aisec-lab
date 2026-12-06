@@ -37,7 +37,7 @@ Write-Host "`n[1/5] 사전 점검"
 $os = Get-CimInstance Win32_OperatingSystem
 if ([int]$os.BuildNumber -lt 19045) { Fail "Windows 10 22H2(빌드 19045) 이상이 필요합니다. 지금 빌드: $($os.BuildNumber)" }
 Say "Windows 빌드 $($os.BuildNumber)"
-if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { Fail "x64 PC만 지원합니다(Windows on ARM은 2027.1.2 지원 대상이 아닙니다). 실습 안내서의 '방법 B(직접 설치)'를 이용하세요." }
+if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { Fail "x64 PC만 지원합니다(Windows on ARM은 2027.1.3 지원 대상이 아닙니다). 실습 안내서의 '방법 B(직접 설치)'를 이용하세요." }
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $hv  = (Get-CimInstance Win32_ComputerSystem).HypervisorPresent
 if (-not $hv -and -not $cpu.VirtualizationFirmwareEnabled) {

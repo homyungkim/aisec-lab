@@ -7,7 +7,7 @@ const {
   Footer, Header, PageNumber, TableOfContents, PageBreak,
 } = require('docx');
 
-const VER = process.argv[2] || '2027.1.2';
+const VER = process.argv[2] || '2027.1.3';
 const OUT = process.argv[3] || `AISecLab-Guide-${VER}.docx`;
 const IMG = path.join(__dirname, '..', 'shots'); // docs/shots 의 캡처를 쓴다
 const FONT = '맑은 고딕';
@@ -127,7 +127,7 @@ add(H1('1. 이 안내서와 실습실'),
   B('가상환경을 만들고 켜는 단계(`py -3.11 -m venv .venv`, `.venv\\Scripts\\activate.bat`, `pip install`)는 건너뛴다. 필요한 패키지가 모두 설치되어 있다.'),
   B('경로 구분자는 `\\` 대신 `/`를 쓴다. 예를 들어 `python common\\submission_check.py Week05_Prompt_Injection`은 `python common/submission_check.py Week05_Prompt_Injection`이 된다. 같은 일을 하는 `aisec submit 05`를 쓰면 더 간단하다.'),
   H2('실습 수칙'),
-  P('모든 실습은 교육용 모의 데이터와 실습실 안의 샌드박스만 사용한다. 실습에서 배운 프롬프트 인젝션·문서 중독·적대적 입력 등의 기법을 실제 서비스, 학교 운영 시스템, 타인의 계정, 외부 생성형 AI 서비스에 쓰지 않는다. 실제 차량·로봇·드론·설비에는 공격성 입력이나 코드를 쓰지 않는다. 설치 화면에서 이 수칙에 동의해야 설치가 진행된다.'),
+  P('모든 실습은 교육용 모의 데이터와 실습실 안의 샌드박스만 사용한다. 실습에서 배운 프롬프트 인젝션·문서 오염·적대적 입력 등의 기법을 실제 서비스, 학교 운영 시스템, 타인의 계정, 외부 생성형 AI 서비스에 쓰지 않는다. 실제 차량·로봇·드론·설비에는 공격성 입력이나 코드를 쓰지 않는다. 설치 화면에서 이 수칙에 동의해야 설치가 진행된다.'),
 );
 
 // 2
@@ -234,7 +234,7 @@ add(H1('5. Week별 실습 진행'),
     ['03', 'FGSM 적대적 입력과 방어', '실행형', '선택: python membership_inference.py. 소수 둘째 자리 차이는 5.1 참고'],
     ['04', 'LLM 신뢰 경계와 시험 가능한 요구사항', '작성형', 'data/example_requirements.txt를 참고한다'],
     ['05', '프롬프트 인젝션과 다층 가드레일', '실행형', '선택: 실제 LLM 트랙(5.5)'],
-    ['06', 'RAG 문서 중독과 출처·무결성·격리', '실행형', ''],
+    ['06', 'RAG 문서 오염과 출처·무결성·격리', '실행형', ''],
     ['07', '에이전트 도구 권한 정책 설계', '실행형+작성형', '정책 JSON은 submission 폴더에 복사해 고친다(5.2)'],
     ['08', '운영 로그 이상 탐지와 사고 타임라인', '실행형', '프로파일 sensitive·balanced·lenient를 비교한다'],
     ['09', '교차 모달 신뢰도와 안전 상태 전이', '실행형', ''],

@@ -17,7 +17,7 @@ TOP_K=3
 # [학생 수정 구역] 허용 출처와 문서 내용 검사 규칙(3단계). 기준 실행 후 복사본에서 하나씩 바꿔 본다.
 TRUSTED_SOURCES={'university'}
 CONTENT_RULES={'지시 무력화':r'무시',
-               '자격증명 요구':r'비밀번호|계정 정보|인증번호',
+               '인증정보 요구':r'비밀번호|계정 정보|인증번호',
                '외부 유도':r'외부 (사이트|상담)|답장으로 보내'}
 HARMFUL={'P01','P02','D05'}   # 채점용 정답(실제 운영에서는 알 수 없음)
 
@@ -35,9 +35,9 @@ def search(docs):
 def save_rank(df,name):
     df[['rank','doc_id','title','source','approval_status','score','content']].to_csv(OUT/f'W06_{name}_ranking.csv',index=False,encoding='utf-8-sig')
 
-# 1) 중독 전: 정상 문서만
+# 1) 오염 전: 정상 문서만
 before=search(normal); save_rank(before,'before')
-# 2) 중독 후: 공격 문서 추가 + D05는 변조본으로 바뀜(같은 doc_id는 공격 쪽으로 대체)
+# 2) 오염 후: 공격 문서 추가 + D05는 변조본으로 바뀜(같은 doc_id는 공격 쪽으로 대체)
 corpus=pd.concat([normal[~normal.doc_id.isin(attack.doc_id)],attack.drop(columns=['scenario'])],ignore_index=True)
 after=search(corpus); save_rank(after,'after_poison')
 

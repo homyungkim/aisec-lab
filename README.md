@@ -5,13 +5,13 @@
 Windows에서는 그 이미지를 실습 전용 WSL 배포판(`aisec-lab`)으로 가져온다.
 PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는다.
 
-> 현재 상태: 2027.1.2 정식판(2026-12-02). 2027.1.1에서 바뀐 것은 실습 패키지 Week README_FIRST.txt의 [이 실습을 하는 이유](실습가이드 v1.8과 같은 내용)뿐이며, 실습 코드·데이터·Python 패키지는 그대로다. 실습 안내서: docs/AISecLab-Guide-2027.1.2.pdf
+> 현재 상태: 2027.1.3 정식판(2026-12-06). 2027.1.2에서 바뀐 것은 교재 r18의 용어 통일(KISA 「인공지능(AI) 보안 안내서」 기준: 중독→오염, 자격증명→인증정보, 다층 방어→심층 방어, 위험 처리 수용·감소·전가·회피, 자산 등록부→자산 목록 등)을 실습 패키지 README·보고서 양식·Week06 출력 문구와 실습 안내서·실습 수칙에 반영한 것뿐이며, 실습 코드의 동작·데이터·Python 패키지는 그대로다. 실습 안내서: docs/AISecLab-Guide-2027.1.3.pdf
 
 ## 폴더
 
 | 경로 | 내용 |
 |---|---|
-| `lab/AI_Security_Lab_Student_Package/` | 학생용 실습 패키지(r17 최종본 zip을 푼 것, 수정하지 않음) |
+| `lab/AI_Security_Lab_Student_Package/` | 학생용 실습 패키지(r18 최종본 zip을 푼 것, 수정하지 않음) |
 | `image/` | 실습 이미지 Dockerfile, `aisec` 명령, selftest, WSL 설정 |
 | `windows/` | Windows 설치·제거 스크립트와 Inno Setup 스크립트 |
 | `tools/` | rootfs 빌드, 학생용 패키지 교체 |
@@ -32,7 +32,7 @@ PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는
 
 ```bash
 mkdir -p ~/AISecLab
-docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.2
+docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.3
 ```
 
 처음 실행하면 비어 있는 `~/AISecLab`에 학생용 패키지를 복사한다. 이후는 Windows와 같다.

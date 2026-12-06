@@ -11,13 +11,13 @@
    - 자산·신뢰 경계: Week01 asset_register(A01~)·trust_boundary(TB01~)
    - 위협: Week02 threat_chain(TS-01~)
    - 요구사항: Week04 security_requirements(REQ-01~)
-   - 시험 결과: Week05(인젝션)·Week06(RAG 중독)·Week07(도구 정책)·Week08(로그 탐지) 실행 결과
+   - 시험 결과: Week05(인젝션)·Week06(RAG 오염)·Week07(도구 정책)·Week08(로그 탐지) 실행 결과
    - 위험·통제·추적: Week11 risk_register(RISK-)·Week12 governance_mapping(C-*)·traceability_chain
 
 3. 범위 정하기
    - 핵심 업무 흐름 1개: "학생 질문 → 규정 검색 → 답변·도구 실행 → 감사 로그"
    - 고위험 시나리오: 2인 팀 3개, 3~4인 팀 4~5개
-     추천 조합: 인젝션·유출(Week05) / 내부자 문서 중독(Week06) / 메일 유래 외부 발송(Week07) / 유출 키 비용 고갈(Week08)
+     추천 조합: 인젝션·유출(Week05) / 내부자 문서 오염(Week06) / 메일 유래 외부 발송(Week07) / 유출 키 비용 고갈(Week08)
    - 로봇·자율주행(Week09·10)은 이 시스템과 업무 흐름이 이어지지 않으므로 제외 범위에 이유와 함께 적습니다.
 
 4. 실험은 어떻게 하나요?

@@ -1,6 +1,6 @@
 ﻿순서,주차,할 일,작성 파일(제출용 이름),가져올 앞 주차 파일,가져오는 방법,예상 시간
 1,11주차,주제·범위·역할 정하기,팀명_project_charter.txt,"default_topic_brief.txt, Week01 scenario.txt",project_charter_template.txt를 복사해 목적·업무 범위·제외 범위·시나리오·역할을 채운다,1시간
-2,11주차,현재–목표 상태와 격차,팀명_current_target_state.csv,"Week01 자산 등록부, Week06·07·08 결과","영역마다 앞 주차 결과로 확인한 ""현재""와 고칠 ""목표"", 그 차이를 적는다",1~2시간
+2,11주차,현재–목표 상태와 격차,팀명_current_target_state.csv,"Week01 자산 목록, Week06·07·08 결과","영역마다 앞 주차 결과로 확인한 ""현재""와 고칠 ""목표"", 그 차이를 적는다",1~2시간
 3,11주차,마일스톤 등록,팀명_milestones.csv,-,milestones_template.csv에 담당자를 적고 매주 상태·피드백을 갱신한다,20분
 4,12주차,추적 사슬 갱신,팀명_traceability_chain.csv,Week12 traceability_chain(자기 제출본),범위의 시나리오마다 한 행. 빠진 시나리오는 행을 새로 만들고 requirement_id·risk_id가 없으면 Week04·11 파일에 추가한다,1~2시간
 5,12주차,통합 증적 색인,팀명_integrated_evidence_index.csv,Week01~12 제출 파일 전부,추적 사슬에 적은 evidence_id마다 한 행. 파일을 evidence 폴더에 모으고 hash_evidence.py로 해시를 기록한다,1~2시간
