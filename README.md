@@ -5,7 +5,32 @@
 Windows에서는 그 이미지를 실습 전용 WSL 배포판(`aisec-lab`)으로 가져온다.
 PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는다.
 
-> 현재 상태: 2027.1.3 정식판(2026-12-06). 2027.1.2에서 바뀐 것은 교재 r18의 용어 통일(KISA 「인공지능(AI) 보안 안내서」 기준: 중독→오염, 자격증명→인증정보, 다층 방어→심층 방어, 위험 처리 수용·감소·전가·회피, 자산 등록부→자산 목록 등)을 실습 패키지 README·보고서 양식·Week06 출력 문구와 실습 안내서·실습 수칙에 반영한 것뿐이며, 실습 코드의 동작·데이터·Python 패키지는 그대로다. 실습 안내서: docs/AISecLab-Guide-2027.1.3.pdf
+> 현재 상태: 2027.1.4 정식판(2026-12-09). 교재 r18 최종본(출판사 전달본)과 같은 내용이다.
+> 2027.1.3에서 바뀐 것: Week09·Week10 확장 과제(`ext_scene_guard.py`, `ext_llm_gate.py`와 데이터) 추가, Week11 시나리오 점수 표기를 ‘기본점수(L×I)’로 변경(CSV 열 이름 `r0_score`는 그대로),
+> 패키지 README의 교재 참조를 부록 D·표 D-1과 바뀐 소절 번호에 맞춤. 기존 Week 실습 코드의 동작·데이터와 Python 패키지는 그대로다.
+
+## 교재와 맞는 판
+
+| 교재 | 저장소 태그 | 설치 파일·이미지 |
+|---|---|---|
+| r18(초판, 2027) | `book-r18` (= `v2027.1.4`) | `AISecLab-Setup-2027.1.4.exe`, `ghcr.io/homyungkim/aisec-lab:2027.1.4` |
+
+교재 부록 D에는 장과 실습의 연결(표 D-1)만 싣고, **주차별 진행 방법은 이 저장소에서 최신으로 유지한다.**
+책과 똑같은 실습 자료가 필요하면 `book-r18` 태그를, 그 뒤에 고친 판은 아래 변경 이력과 Releases를 본다.
+
+## 주차별 실습 안내
+
+- 실습가이드(Week01~Week13 목표·준비 자료·단계별 진행·정상 완료 기준·제출 전 점검): [`docs/실습가이드.pdf`](docs/실습가이드.pdf)
+- 실습실 설치와 사용: [`docs/AISecLab-Guide-2027.1.4.pdf`](docs/AISecLab-Guide-2027.1.4.pdf)
+- 각 Week 폴더의 `README_FIRST.txt`: 실행 명령, 제출 파일, 오류 대응
+
+## 변경 이력
+
+| 판 | 날짜 | 바뀐 것 |
+|---|---|---|
+| 2027.1.4 | 2026-12-09 | 교재 r18 최종본 반영: Week09·10 확장 과제 추가, Week11 기본점수(L×I) 표기, 교재 참조(부록 D·소절 번호) 갱신, 실습가이드 PDF 추가(교재 부록 D.3 대신 이 저장소에서 주차별 안내 제공) |
+| 2027.1.3 | 2026-12-06 | 교재 r18 용어 통일(중독→오염, 자격증명→인증정보, 심층 방어, 위험 처리 수용·감소·전가·회피 등) |
+| 2027.1.2 | 2026-11 | Week README에 실습 이유 추가 |
 
 ## 폴더
 
@@ -32,7 +57,7 @@ PC에 설치된 Python, 다른 WSL 배포판, Docker Desktop은 바뀌지 않는
 
 ```bash
 mkdir -p ~/AISecLab
-docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.3
+docker run -it --rm -v ~/AISecLab:/home/student/aisec-lab ghcr.io/homyungkim/aisec-lab:2027.1.4
 ```
 
 처음 실행하면 비어 있는 `~/AISecLab`에 학생용 패키지를 복사한다. 이후는 Windows와 같다.

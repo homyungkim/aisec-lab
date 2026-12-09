@@ -2,8 +2,8 @@
 ; 컴파일: ISCC.exe AISecLab.iss  (같은 폴더에 aisec-lab-rootfs.tar, install.ps1, uninstall.ps1, 실습수칙.txt, [AISecLab-Guide-<판>.pdf])
 ; 보통은 GitHub Actions release 워크플로의 installer 작업이 만든다. 이 파일은 UTF-8(BOM)으로 저장한다(Inno Setup이 한글을 바르게 읽게).
 ; 실습 이미지가 작아(Docker·이미지 묶음 없음) 설치 파일 하나로 끝난다. 인터넷이 없는 실습실에서도 설치된다.
-; 2027.1.3은 코드 서명을 하지 않는다(NetSec Lab과 같은 결정). SHA-256 값을 자료실에 함께 싣는다.
-#define AppVer "2027.1.3"
+; 2027.1.4은 코드 서명을 하지 않는다(NetSec Lab과 같은 결정). SHA-256 값을 자료실에 함께 싣는다.
+#define AppVer "2027.1.4"
 
 [Setup]
 AppId={{0E05DFFD-1C6C-4D82-BC1B-43E35C617776}

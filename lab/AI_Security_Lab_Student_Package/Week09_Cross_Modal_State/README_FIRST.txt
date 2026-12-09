@@ -12,6 +12,7 @@
 [준비 파일]
    - data/W09_cross_modal.csv (0.1초 간격 24초: 카메라·라이다·레이더 거리, 카메라 신뢰도, 수동 재개 승인)
    - student_lab.py
+   - (확장 과제) data/W09_scene_text.csv, ext_scene_guard.py
 
 [데이터에 들어 있는 상황]
    - 10:00:03.0 단일 순간 불일치(라이다 반사 잡음 1샘플)
@@ -33,9 +34,15 @@
    - 10:00:03의 단일 불일치에 어느 프로파일이 반응하는지(오경보와 지속성 조건)
    - lenient가 안개 구간에서 SAFE_STOP에 들어가지 않는 이유와 그 위험
 6. 탐지 지연(이상 시작 대비 상태 전이 시각)과 가용성(DEGRADED·SAFE_STOP 지속 시간)을 근거로 운영에 쓸 프로파일을 고르고 이유를 적습니다.
+7. (확장 과제) python ext_scene_guard.py 를 실행해 AI 인지·판단 결과를 행동으로 옮기기 전의 독립 점검을 확인합니다(교재 9.3.4·9.3.8·9.3.10).
+   - 표지·지도 대조: 표지에서 읽은 제한속도가 지도보다 크게 높으면 지도 값을 씁니다(SIGN_MAP_MISMATCH).
+   - 장면 글자 역할 분리: 출처 없는 글자 때문에 VLM 제안이 바뀌면 기본 계획을 유지합니다(UNTRUSTED_SCENE_TEXT). 지도 등록 표지·서명된 V2X는 허용합니다.
+   - 예측 흔들림: 주변 차량 예측이 한 프레임에 2 m 이상 바뀌면 목표 속도를 낮춥니다(PRED_UNSTABLE).
+   이 점검으로도 막지 못하는 공격(카메라·라이다를 함께 속이는 3D 물체, 학습 데이터 백도어)과 그 통제를 적습니다.
 
 [실행 또는 작성 방법]
 - python student_lab.py
+- (확장) python ext_scene_guard.py
 
 [정상 완료 시 제출 파일]
    - W09_sensitive_states.csv
@@ -47,6 +54,7 @@
    - W09_summary.csv
    - W09_difference.png
    - W09_state_transition.png
+   - (확장 과제) W09_ext_scene_guard.csv
 
 [제출 점검]
 패키지 최상위 폴더에서 다음 명령을 실행합니다.

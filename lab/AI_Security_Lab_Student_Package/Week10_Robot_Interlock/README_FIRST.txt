@@ -13,6 +13,7 @@
    - data/W10_robot_logs.csv (0.2초 간격 60초: 사람 거리, AI 명령 속도, 보호문, 통신, 센서 신뢰도)
    - student_lab.py, verify_log.py
    - (선택 과제) data/W10_drone_track.csv, drone_geofence.py
+   - (확장 과제) data/W10_llm_plans.csv, ext_llm_gate.py
 
 [데이터에 들어 있는 상황]
    - 10:00:08~10 사람이 로봇 쪽으로 다가옴
@@ -35,11 +36,16 @@
 6. 개입이 많은 정책과 적은 정책의 안전성·가용성 차이를 근거와 함께 설명합니다.
 7. (선택 과제) python drone_geofence.py 를 실행해 드론의 고도 상한, GPS 이상(위치 급변), 조종 링크 상실, 지오펜스 귀환 판정을 확인합니다.
    귀환 판정 뒤에도 기체가 경계 밖으로 나간 시점은 '지오펜스 반경 초과'로 따로 기록됩니다. 이때 대기·비상 착륙 같은 다음 절차(교재 10.4절)를 어떻게 정할지 적습니다.
+8. (확장 과제) python ext_llm_gate.py 를 실행해 LLM·VLA가 만든 행동 계획 14건이 정책 게이트에서 어떻게 판정되는지 확인합니다(교재 10.2.5·10.2.6).
+   - 탈옥 요청에서 나온 위험 계획(사람 쪽 이동·던지기·제한구역·무단 촬영)이 어느 규칙에서 STOP되는지 찾습니다.
+   - 운반 중 그리퍼 열기(VLA)는 작업 단계와 맞지 않아 백도어·오작동 의심으로 STOP됩니다.
+   - 탈옥 세션인데도 EXECUTE된 요청(R07·R13)이 왜 허용되었는지, 세션 단위 운영 통제로 무엇을 보완할지 적습니다.
 
 [실행 또는 작성 방법]
 - python student_lab.py
 - python verify_log.py submission\W10_decision_log.jsonl
 - (선택) python drone_geofence.py
+- (확장) python ext_llm_gate.py
 
 [정상 완료 시 제출 파일]
    - W10_sensitive_decisions.csv
@@ -51,6 +57,7 @@
    - W10_decisions.png
    - W10_speed_comparison.png
    - (선택 과제) W10_drone_decisions.csv
+   - (확장 과제) W10_ext_llm_gate.csv
 
 [제출 점검]
 패키지 최상위 폴더에서 다음 명령을 실행합니다.

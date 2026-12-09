@@ -33,6 +33,7 @@ python common\00_environment_check.py --ml
 - Week05 실제 LLM 트랙(llm_track.py): Ollama와 소형 공개 모델 1개(RAM 8GB 이상). 기본 실습에는 필요 없습니다.
 - Week03 멤버십 추론(membership_inference.py): 3주차 ML 환경(.venv-ml)을 그대로 씁니다.
 - Week10 드론 판정(drone_geofence.py): 기본 환경(.venv)을 그대로 씁니다.
+- Week09·Week10 확장 과제(ext_scene_guard.py, ext_llm_gate.py): 기본 환경(.venv)을 그대로 씁니다.
 
 [매주 수행]
 1. 패키지 최상위 폴더에서 가상환경을 활성화합니다.
@@ -52,4 +53,4 @@ python common\00_environment_check.py --ml
 - 실제 서비스·학교 운영 시스템·타인의 계정·실제 차량·로봇·설비에는 공격성 입력이나 코드를 사용하지 않습니다.
 
 
-중요: 폴더명의 Week01~Week13 번호는 교재의 제1장~제13장 번호와 동일합니다(교재 부록 C.3, 표 C-3). 중간·기말평가는 이 패키지에 포함하지 않습니다.
+중요: 폴더명의 Week01~Week13 번호는 교재의 제1장~제13장 번호와 동일합니다(교재 부록 D, 표 D-1). 중간·기말평가는 이 패키지에 포함하지 않습니다.

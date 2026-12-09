@@ -43,4 +43,4 @@ for name, epochs, wd in [('overfit(300 epochs, no regularization)', 300, 0.0), (
 res = pd.DataFrame(rows); res.to_csv(OUT / 'W03_membership.csv', index=False, encoding='utf-8-sig')
 print(res.to_string(index=False))
 print('해석: AUC가 0.5에 가까울수록 공격자가 학습 데이터 포함 여부를 구분하기 어렵다. 과적합을 줄이면 공격 성능이 조금 낮아지지만 정확도도 함께 떨어진다.')
-print('       정규화만으로는 효과가 제한적이므로, 교재 3.6.7의 데이터 최소화·출력 제한과 3.7.4의 차분 프라이버시를 함께 검토한다.')
+print('       정규화만으로는 효과가 제한적이므로, 교재 3.6.6의 데이터 최소화·출력 제한과 3.7.4의 차분 프라이버시를 함께 검토한다.')

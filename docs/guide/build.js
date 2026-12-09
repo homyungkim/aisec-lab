@@ -7,7 +7,7 @@ const {
   Footer, Header, PageNumber, TableOfContents, PageBreak,
 } = require('docx');
 
-const VER = process.argv[2] || '2027.1.3';
+const VER = process.argv[2] || '2027.1.4';
 const OUT = process.argv[3] || `AISecLab-Guide-${VER}.docx`;
 const IMG = path.join(__dirname, '..', 'shots'); // docs/shots 의 캡처를 쓴다
 const FONT = '맑은 고딕';
