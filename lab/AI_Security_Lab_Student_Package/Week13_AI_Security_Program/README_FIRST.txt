@@ -21,7 +21,7 @@
   Week01·02·04·11·12 산출물의 식별자(A·TB·TS·REQ·RISK·C-*)를 그대로 이어 쓰면 됩니다.
 - 고위험 시나리오는 2인 팀 3개, 3~4인 팀 4~5개입니다.
 - 새 시스템이나 새 코드를 만들지 않습니다. Week03~10 결과 파일이 통제 전후 증거이고, 설정값 하나만 바꾼 재실행 1~2회를 변형 조건 재시험으로 더합니다.
-- 교재 표 13-17의 수치는 기록 형식을 보여 주는 예입니다. 대응 시간처럼 패키지로 잴 수 없는 값은 테이블톱 기록으로 대신하거나 "측정 안 함"으로 적습니다.
+- 교재 표 13-16의 수치는 기록 형식을 보여 주는 예입니다. 대응 시간처럼 패키지로 잴 수 없는 값은 테이블톱 기록으로 대신하거나 "측정 안 함"으로 적습니다.
 - 다른 주제를 고르려면 11주차에 증거로 쓸 앞 주차 결과를 교수자에게 먼저 확인받습니다.
 
 [준비 파일]
@@ -30,9 +30,9 @@
    - report/project_charter_template.txt (프로젝트 헌장)
    - report/milestones_template.csv (주차별 마일스톤)
    - report/current_target_state_template.csv (현재–목표 상태와 격차)
-   - report/security_architecture_checklist.csv (교재 그림 13-5의 7계층 참조 아키텍처 점검)
+   - report/security_architecture_checklist.csv (교재 그림 13-4의 7계층 참조 아키텍처 점검)
    - report/integrated_evidence_index_template.csv (통합 증적 색인)
-   - report/retest_record_template.csv (통제 전후·변형 조건 시험 비교, 교재 표 13-17 형식)
+   - report/retest_record_template.csv (통제 전후·변형 조건 시험 비교, 교재 표 13-16 형식)
    - report/management_dashboard_template.csv (경영 보고 지표: KPI·KRI·KCI, 교재 13.6절)
    - report/implementation_roadmap_template.csv (단계별 이행 계획)
    - report/tabletop_record_template.csv (30분 테이블톱 결정 기록)
